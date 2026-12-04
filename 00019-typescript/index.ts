@@ -454,18 +454,111 @@
 
 
 
-interface User {
-    readonly _id: string,
+// interface User {
+//     readonly _id: string,
+//     name: string,
+//     role: "admin" | "manager" | "employee"
+// }
+
+// function getUserData(id: string): Promise<User> {
+//     return Promise.resolve({
+//         _id: id,
+//         name: "Alice",
+//         role: "employee"
+//     })
+// }
+
+// type UserType = Awaited<ReturnType<typeof getUserData>>
+
+
+/**
+ * user = { _id,email,hashedPassword,name,createdAt, updatedAt }
+ * 
+ * req.body = { email, password, name }
+ * 
+ * response = { id,name,email }
+ */
+
+
+/**
+ * Utility types 
+ */
+
+
+/**
+ * DTO
+ */
+// interface User {
+//     readonly _id: string,
+//     email: string,
+//     hashedPassword: string,
+//     name?: string,
+//     createdAt: Date,
+//     updatedAt: Date
+// }
+
+// type UserRequestBody = Pick<User, "email" | "name" | "_id">
+
+// type UserResponse = Omit<User, "hashedPassword" | "createdAt" | "updatedAt" | "_id" | "dob">
+
+// type updateUser = Partial<User>
+
+// type ReadOnlyUser = Readonly<User>
+
+// type RequiredUser = Required<User>
+
+// const user: RequiredUser = {
+//     _id: "1",
+//     email: "alice@example.com",
+//     hashedPassword: "hashedpassword",
+//     name: "Alice",
+//     createdAt: new Date(),
+//     updatedAt: new Date()
+// }
+
+// const userCache: Record<string, User> = {
+//     "user_1": {
+//         _id: "1",
+//         email: "alice@example.com",
+//         hashedPassword: "hashedpassword",
+//         name: "Alice",
+//         createdAt: new Date(),
+//         updatedAt: new Date()
+//     }
+// }
+
+
+// type Username = string | null | undefined | number | { firstName: string, lastName: string }
+
+// type DefiniteUsername = NonNullable<Username>
+
+
+export interface User {
+    email: string,
     name: string,
-    role: "admin" | "manager" | "employee"
+    getName(): string | undefined
 }
 
-function getUserData(id: string): Promise<User> {
-    return Promise.resolve({
-        _id: id,
-        name: "Alice",
-        role: "employee"
-    })
+
+
+class UserClass implements User {
+    readonly email: string
+    name: string
+    private readonly role: "admin" | "manager" | "employee"
+
+    getName(): string | undefined {
+        console.log(this.role)
+        return this.name
+    }
+
+    constructor(email: string, name: string, role: "admin" | "manager" | "employee") {
+        this.email = email
+        this.name = name
+        this.role = role
+    }
 }
 
-type UserType = Awaited<ReturnType<typeof getUserData>>
+const user = new UserClass("alice@example.com", "Alice", "admin")
+
+
+
