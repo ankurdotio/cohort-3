@@ -14,3 +14,16 @@ export async function createNoteController(req: Request<{}, {}, Note>, res: Resp
 
     return
 }
+
+export async function getNoteController(req: Request<{ id: string }, {}, {}>, res: Response) {
+    const { id } = req.params
+
+    const note = await NoteDao.getNoteById(id)
+
+    if(!note){
+        sendResponse(res, 404, "Note not found")
+        return
+    }
+
+    sendResponse(res, 200, "Note retrieved successfully", note)
+}
