@@ -1,0 +1,1683 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Docker Notes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Fraunces:ital,wght@0,300;0,600;0,700;0,900;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: sticky ink sidebar + paper main column (Sheryians notes design system). Single light theme by design. */
+:root {
+  --ink:       #0E0F14;
+  --paper:     #F5F2EB;
+  --paper2:    #EDE9DF;
+  --paper3:    #E4DFD3;
+  --rule:      #D4CEBC;
+  --muted:     #6B6455;
+  --accent:    #C84B1F;
+  --accent2:   #1A6B4A;
+  --accent3:   #1B4587;
+  --gold:      #B8860B;
+  --code-bg:   #1A1C24;
+  --code-text: #E2DCCC;
+  --flag-c:    #5BA4CF;
+  --val-c:     #F4A261;
+  --body-text: #2A2720;
+  --white:     #FFFFFF;
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* ── Keyframes ── */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes floatPulse { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes dataFlow { from { stroke-dashoffset: 200; } to { stroke-dashoffset: 0; } }
+.animate-fade-up { animation: fadeUp 0.4s ease both; }
+
+/* ── Layout ── */
+.layout-container { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 260px; flex-shrink: 0;
+  background-color: var(--ink);
+  position: sticky; top: 0; height: 100vh;
+  overflow-y: auto;
+  padding: 32px 0 40px;
+}
+.main-content {
+  flex: 1; min-width: 0;
+  max-width: calc(100% - 260px);
+  padding-block: 56px 80px;
+  padding-left: max(56px, env(safe-area-inset-left, 0px));
+  padding-right: max(56px, env(safe-area-inset-right, 0px));
+}
+.content-inner { max-width: 880px; }
+
+/* ── Sidebar ── */
+.nav-brand { padding: 0 24px; margin-bottom: 24px; }
+.nav-brand .logo { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--white); }
+.nav-brand .logo .accent-dot { color: var(--accent); }
+.nav-brand .sub { font-family: var(--font-mono); font-size: 10px; color: rgba(255,255,255,0.35); letter-spacing: 0.06em; margin-top: 2px; }
+.nav-group-label {
+  font-family: var(--font-mono); font-size: 9px; color: rgba(255,255,255,0.25);
+  letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 0 24px; margin-top: 16px; margin-bottom: 4px;
+}
+.nav-link {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 24px;
+  font-family: var(--font-body); font-size: 12.5px;
+  color: rgba(255,255,255,0.5);
+  border-left: 2px solid transparent;
+  text-decoration: none;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+.nav-link:hover { color: var(--white); background-color: rgba(255,255,255,0.04); }
+.nav-link.active { color: var(--white); border-left-color: var(--accent); background-color: rgba(200,75,31,0.08); }
+.nav-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.nav-num {
+  width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  background-color: rgba(255,255,255,0.08);
+  font-family: var(--font-mono); font-size: 9px; border-radius: 4px; color: inherit;
+}
+.nav-link:hover .nav-num, .nav-link.active .nav-num { background-color: var(--accent); color: var(--white); }
+
+/* ── Hero ── */
+.hero { margin-bottom: 64px; padding-bottom: 40px; border-bottom: 1px solid var(--rule); }
+.hero-eyebrow { font-family: var(--font-mono); font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 14px; }
+.hero h1 {
+  font-family: var(--font-display); font-size: clamp(36px, 5vw, 58px); font-weight: 900;
+  color: var(--ink); line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 18px;
+  text-wrap: balance;
+}
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero-desc { font-family: var(--font-body); font-size: 16px; color: var(--muted); max-width: 560px; line-height: 1.65; margin: 0 0 20px; }
+.hero-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.hero-tag { font-family: var(--font-mono); font-size: 11px; color: var(--muted); border: 1px solid var(--rule); border-radius: 9999px; padding: 2px 12px; }
+
+/* ── Typography ── */
+h3 { font-family: var(--font-display); font-size: 18px; font-weight: 600; color: var(--ink); margin-top: 28px; margin-bottom: 12px; text-wrap: balance; }
+h4 { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin: 20px 0 8px; }
+p { font-family: var(--font-body); font-size: 14.5px; color: var(--body-text); line-height: 1.7; margin: 0 0 12px; max-width: 68ch; }
+ul.plain { margin: 0 0 12px; padding-left: 20px; max-width: 68ch; }
+ul.plain li { font-size: 14.5px; color: var(--body-text); margin-bottom: 6px; }
+code, .inline-code {
+  font-family: var(--font-mono); font-size: 12px; color: var(--accent);
+  background-color: var(--paper3); border: 1px solid var(--rule); border-radius: 4px; padding: 2px 4px;
+}
+pre code { all: unset; }
+strong { font-weight: 500; color: var(--ink); }
+
+/* ── Section header ── */
+.section-block { margin-bottom: 72px; scroll-margin-top: 24px; }
+.section-header { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 28px; }
+.section-header-text { padding-top: 4px; min-width: 0; }
+.section-num-big { font-family: var(--font-display); font-size: 48px; font-weight: 900; color: var(--rule); user-select: none; line-height: 1; }
+.section-title { font-family: var(--font-display); font-size: 26px; font-weight: 700; color: var(--ink); line-height: 1.2; text-wrap: balance; }
+.section-subtitle { font-family: var(--font-body); font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+/* ── Boxes ── */
+.concept-box { background-color: var(--paper2); border-left: 3px solid var(--accent3); border-radius: 0 8px 8px 0; padding: 16px 20px; margin: 16px 0; }
+.concept-box-label { font-family: var(--font-mono); font-size: 9px; color: var(--accent3); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 8px; }
+.concept-box-text { font-family: var(--font-body); font-size: 14px; color: var(--ink); line-height: 1.65; margin: 0; max-width: none; }
+
+.note-box { background-color: #FEF9EC; border: 1px solid #EDD97A; border-radius: 8px; padding: 12px 16px; margin: 16px 0; display: flex; gap: 12px; align-items: flex-start; }
+.note-box-icon, .warning-box-icon { font-size: 18px; line-height: 1; margin-top: 2px; }
+.note-box-text { font-family: var(--font-body); font-size: 13px; color: #5C4A00; margin: 0; max-width: none; }
+.note-box-text strong { color: #3D3000; }
+.warning-box { background-color: #FEF2F2; border: 1px solid #FCA5A5; border-radius: 8px; padding: 12px 16px; margin: 16px 0; display: flex; gap: 12px; align-items: flex-start; }
+.warning-box-text { font-family: var(--font-body); font-size: 13px; color: #7F1D1D; margin: 0; max-width: none; }
+.warning-box-text strong { color: #5F1010; }
+.note-box-text code, .warning-box-text code { font-size: 11.5px; }
+
+/* ── Badges ── */
+.badge { display: inline-block; font-family: var(--font-mono); font-size: 10px; font-weight: 600; color: var(--white); text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 10px; border-radius: 4px; margin-top: 12px; }
+.badge-accent { background-color: var(--accent); }
+.badge-green  { background-color: var(--accent2); }
+.badge-blue   { background-color: var(--accent3); }
+.badge-gold   { background-color: var(--gold); }
+
+/* ── Code block ── */
+.code-block { border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.06); margin: 16px 0; }
+.code-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; background-color: #13141A; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.code-label { font-family: var(--font-mono); font-size: 10px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.08em; }
+.code-copy-btn { background: none; border: none; font-family: var(--font-mono); font-size: 10px; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer; transition: color 150ms ease; padding: 2px 4px; }
+.code-copy-btn:hover, .code-copy-btn:focus-visible { color: rgba(255,255,255,0.7); outline: none; }
+.code-pre { background-color: var(--code-bg); color: var(--code-text); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.75; padding: 16px 20px; overflow-x: auto; margin: 0; }
+.token-command  { color: #87CEEB; font-weight: bold; }
+.token-flag     { color: #5BA4CF; }
+.token-val      { color: #F4A261; }
+.token-string   { color: #98C379; }
+.token-comment  { color: rgba(255,255,255,0.3); font-style: italic; }
+.token-yaml-key { color: #C678DD; }
+.token-operator { color: #E5C07B; }
+
+/* ── Tables ── */
+.table-wrap { overflow-x: auto; margin: 16px 0; }
+.table-wrap > table { margin: 0; }
+.flag-table { width: 100%; border-collapse: collapse; font-family: var(--font-body); font-size: 14px; margin: 16px 0; }
+.flag-table th { font-family: var(--font-mono); font-size: 10px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; background-color: var(--paper3); text-align: left; padding: 8px 12px; border: 1px solid var(--rule); }
+.flag-table td { padding: 8px 12px; border: 1px solid var(--rule); font-size: 13.5px; vertical-align: top; }
+.flag-table tbody tr { transition: background-color 100ms ease; }
+.flag-table tbody tr:hover { background-color: var(--paper2); }
+.flag-name { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--flag-c); white-space: nowrap; }
+.flag-val { font-family: var(--font-mono); font-size: 11px; color: var(--val-c); white-space: nowrap; }
+.mono-ink { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+
+.compare-table { width: 100%; border-collapse: collapse; font-family: var(--font-body); font-size: 14px; margin: 16px 0; border-radius: 8px; overflow: hidden; }
+.compare-table th { background-color: var(--ink); color: var(--white); font-size: 13px; font-weight: 600; text-align: left; padding: 12px 16px; border: 1px solid var(--ink); }
+.compare-table td { font-size: 13px; padding: 12px 16px; border: 1px solid var(--rule); vertical-align: top; }
+.compare-table tbody tr { transition: background-color 100ms ease; }
+.compare-table tbody tr:hover { background-color: var(--paper2); }
+.compare-table .cell-title { font-weight: 600; color: var(--ink); }
+.compare-table .cell-muted { color: var(--muted); }
+.compare-table .cell-highlight { color: var(--accent2); font-weight: 500; }
+.compare-table .cell-no { color: var(--accent); font-weight: 500; }
+
+/* ── Flow diagram ── */
+.flow-diagram { display: flex; flex-direction: column; gap: 0; margin: 16px 0; }
+.flow-step { display: flex; gap: 16px; }
+.flow-connector { display: flex; flex-direction: column; align-items: center; }
+.flow-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 6px; }
+.flow-dot-accent { background-color: var(--accent); }
+.flow-dot-green  { background-color: var(--accent2); }
+.flow-line { width: 2px; background-color: var(--rule); flex: 1; margin: 4px 0; }
+.flow-content { padding-bottom: 16px; min-width: 0; }
+.flow-title { font-family: var(--font-body); font-size: 14px; font-weight: 600; color: var(--ink); }
+.flow-when { font-family: var(--font-mono); font-size: 11px; color: var(--accent); margin-right: 8px; font-weight: 500; }
+.flow-desc { font-family: var(--font-body); font-size: 12.5px; color: var(--muted); margin-top: 2px; max-width: 64ch; }
+
+/* ── Scale diagram ── */
+.scale-diagram { background-color: var(--paper2); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 20px; margin: 16px 0; font-family: var(--font-mono); font-size: 12px; line-height: 2; color: var(--muted); overflow-x: auto; }
+.scale-diagram .highlight { color: var(--ink); font-weight: bold; }
+.scale-diagram .green { color: var(--accent2); }
+.scale-diagram .red { color: var(--accent); }
+
+.divider { border: none; border-top: 1px solid var(--rule); margin: 40px 0; }
+
+/* ── VM vs container stacks ── */
+.stack-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 20px 0; }
+.stack-col { display: flex; flex-direction: column; gap: 6px; background: var(--paper2); border: 1px solid var(--rule); border-radius: 10px; padding: 16px; }
+.stack-title { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 4px; }
+.stack-body { display: flex; flex-direction: column; gap: 6px; flex: 1; justify-content: flex-end; }
+.stack-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.stack-row.full { grid-template-columns: 1fr; }
+.cell { font-family: var(--font-mono); font-size: 11px; text-align: center; padding: 8px 4px; border-radius: 5px; border: 1px solid var(--rule); line-height: 1.35; }
+.cell.app  { background: var(--paper); color: var(--ink); font-weight: 600; }
+.cell.lib  { background: var(--paper3); color: var(--muted); }
+.cell.os   { background: rgba(200,75,31,0.12); color: var(--accent); border-color: rgba(200,75,31,0.35); font-weight: 600; padding-block: 18px; }
+.cell.eng  { background: var(--accent3); color: var(--white); border-color: var(--accent3); }
+.cell.host { background: var(--ink); color: var(--white); border-color: var(--ink); }
+.cell.hw   { background: var(--paper3); color: var(--muted); }
+.stack-foot { font-family: var(--font-body); font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+.stack-foot strong { color: var(--ink); }
+
+/* ── Image layer stack ── */
+.layer-stack { margin: 20px 0; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--paper2); }
+.layer { display: grid; grid-template-columns: 70px minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 16px; border-top: 1px solid var(--rule); }
+.layer:first-child { border-top: none; }
+.layer-kind { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.layer-instr { font-family: var(--font-mono); font-size: 12px; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.layer-note { font-family: var(--font-body); font-size: 12.5px; color: var(--muted); }
+.layer.rw { background: rgba(26,107,74,0.08); border-bottom: 2px dashed var(--accent2); }
+.layer.rw .layer-kind, .layer.rw .layer-instr { color: var(--accent2); }
+.layer.base { background: var(--paper3); }
+
+/* ── Checklist ── */
+.check-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+.check-item { display: flex; gap: 10px; align-items: flex-start; background: var(--paper2); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; }
+.check-mark { font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--white); background: var(--accent2); border-radius: 4px; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+.check-title { font-size: 13.5px; font-weight: 500; color: var(--ink); }
+.check-desc { font-size: 12.5px; color: var(--muted); line-height: 1.55; margin-top: 2px; }
+
+/* ── Step-through diagram ── */
+.diagram-box { background: var(--paper2); border: 1px solid var(--rule); border-radius: 10px; margin: 20px 0; overflow: hidden; }
+.diagram-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+.diagram-cmd { font-family: var(--font-mono); font-size: 12px; color: var(--ink); overflow-wrap: anywhere; }
+.diagram-cmd span { color: var(--accent); }
+.diagram-scroll { overflow-x: auto; padding: 12px 8px 0; }
+.diagram-scroll svg { display: block; width: 100%; min-width: 560px; height: auto; }
+.dg-node rect { fill: var(--paper); stroke: var(--rule); stroke-width: 1.2; transition: fill 200ms ease, stroke 200ms ease; }
+.dg-node .dg-t { font-family: var(--font-body); font-size: 13px; font-weight: 600; fill: var(--ink); }
+.dg-node .dg-s { font-family: var(--font-mono); font-size: 10px; fill: var(--muted); }
+.dg-node.is-active rect { fill: #FBEDE6; stroke: var(--accent); stroke-width: 2; }
+.dg-node.is-active .dg-t { fill: var(--accent); }
+.dg-edge { fill: none; stroke: var(--rule); stroke-width: 2; }
+.dg-edge.is-active { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 8 6; animation: dataFlow 1.5s linear infinite; }
+.dg-arrow { fill: var(--muted); }
+.diagram-caption { padding: 14px 16px 6px; }
+.diagram-step-title { font-family: var(--font-display); font-size: 17px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+.diagram-step-desc { font-size: 13.5px; color: var(--body-text); line-height: 1.6; max-width: 70ch; min-height: 4.8em; }
+.diagram-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px 14px; }
+.step-btn { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 7px 14px; cursor: pointer; transition: border-color 150ms ease, color 150ms ease; }
+.step-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.step-btn:focus-visible { outline: 2px solid var(--accent3); outline-offset: 2px; }
+.step-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.step-counter { font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
+
+/* ── Quiz ── */
+.quiz-box { background-color: var(--ink); border-radius: 12px; padding: 24px; margin: 32px 0; border: 1px solid rgba(255,255,255,0.08); }
+.quiz-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 8px; }
+.quiz-question { font-family: var(--font-body); font-size: 15px; color: var(--white); font-weight: 500; line-height: 1.6; margin-bottom: 20px; max-width: none; }
+.quiz-question code { font-size: 12px; }
+.quiz-options { display: flex; flex-direction: column; gap: 12px; }
+.quiz-option { text-align: left; font-family: var(--font-body); font-size: 13.5px; color: rgba(255,255,255,0.7); background: transparent; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 12px 16px; cursor: pointer; transition: all 200ms ease; line-height: 1.5; }
+.quiz-option:hover:not(:disabled) { border-color: var(--accent); color: var(--white); background-color: rgba(200,75,31,0.08); }
+.quiz-option:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.quiz-option.correct { border-color: var(--accent2) !important; background-color: rgba(26,107,74,0.15) !important; color: var(--white) !important; opacity: 1 !important; }
+.quiz-option.incorrect { border-color: var(--accent) !important; background-color: rgba(200,75,31,0.15) !important; color: var(--white) !important; opacity: 1 !important; }
+.cursor-not-allowed { cursor: not-allowed; }
+.quiz-feedback { margin-top: 16px; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+.quiz-feedback.correct { color: #4FB386; }
+.quiz-feedback.incorrect { color: #E8774F; }
+.quiz-feedback.hidden { display: none; }
+
+/* ── Footer ── */
+.site-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 11px; color: var(--muted); border-top: 2px solid var(--rule); padding-top: 16px; margin-top: 64px; }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .layout-container { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; position: static; padding: 20px 0 0; overflow: visible; }
+  .nav-brand { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); margin-bottom: 12px; }
+  .nav-scroll { display: flex; overflow-x: auto; padding-bottom: 4px; }
+  .nav-group-label { display: none; }
+  .nav-link { white-space: nowrap; border-left: none; border-bottom: 2px solid transparent; padding: 10px 14px; }
+  .nav-link.active { border-bottom-color: var(--accent); }
+  .main-content {
+    max-width: 100%;
+    padding-block: 32px 64px;
+    padding-left: max(18px, env(safe-area-inset-left, 0px));
+    padding-right: max(18px, env(safe-area-inset-right, 0px));
+  }
+}
+@media (max-width: 640px) {
+  .stack-compare, .check-grid { grid-template-columns: 1fr; }
+  .layer { grid-template-columns: 1fr; gap: 2px; }
+  .section-num-big { font-size: 36px; }
+  .section-title { font-size: 22px; }
+  .quiz-box { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+<div class="layout-container">
+
+  <!-- ═════════ SIDEBAR ═════════ -->
+  <nav class="sidebar" aria-label="Sections">
+    <div class="nav-brand">
+      <div class="logo">Docker<span class="accent-dot">.</span>Notes</div>
+      <div class="sub">Sheryians Coding School</div>
+    </div>
+    <div class="nav-scroll">
+      <div class="nav-group-label">The Why</div>
+      <a href="#before-docker" class="nav-link active"><span class="nav-num">1</span>Before Docker</a>
+      <a href="#drift" class="nav-link"><span class="nav-num">2</span>The Real Problem</a>
+
+      <div class="nav-group-label">Fundamentals</div>
+      <a href="#what-is-docker" class="nav-link"><span class="nav-num">3</span>What Is Docker</a>
+      <a href="#how-it-works" class="nav-link"><span class="nav-num">4</span>How Docker Works</a>
+      <a href="#vs-vm" class="nav-link"><span class="nav-num">5</span>Containers vs VMs</a>
+      <a href="#images" class="nav-link"><span class="nav-num">6</span>Images</a>
+      <a href="#containers" class="nav-link"><span class="nav-num">7</span>Containers</a>
+
+      <div class="nav-group-label">Hands-on</div>
+      <a href="#dockerfile" class="nav-link"><span class="nav-num">8</span>Writing a Dockerfile</a>
+      <a href="#commands" class="nav-link"><span class="nav-num">9</span>Command Cheat Sheet</a>
+      <a href="#storage-network" class="nav-link"><span class="nav-num">10</span>Volumes &amp; Networks</a>
+      <a href="#compose" class="nav-link"><span class="nav-num">11</span>Docker Compose</a>
+
+      <div class="nav-group-label">Shipping</div>
+      <a href="#registries" class="nav-link"><span class="nav-num">12</span>Registries &amp; Tags</a>
+      <a href="#production" class="nav-link"><span class="nav-num">13</span>Production Checklist</a>
+    </div>
+  </nav>
+
+  <!-- ═════════ MAIN ═════════ -->
+  <main class="main-content">
+  <div class="content-inner">
+
+    <header class="hero">
+      <div class="hero-eyebrow">DevOps Phase · Containers</div>
+      <h1>Docker, starting from <em>the problem</em> it solved</h1>
+      <p class="hero-desc">How teams shipped software before 2013, why servers kept drifting apart, and how images and containers fixed it. Then the commands, files and habits you need to ship your own app.</p>
+      <div class="hero-tags">
+        <span class="hero-tag">13 sections</span>
+        <span class="hero-tag">Docker Engine + Compose v2</span>
+        <span class="hero-tag">Examples: Node 24 · MongoDB 8</span>
+        <span class="hero-tag">Target: AWS ap-southeast-1</span>
+      </div>
+    </header>
+
+    <!-- ═════════ 01 BEFORE DOCKER ═════════ -->
+    <section class="section-block animate-fade-up" id="before-docker">
+      <div class="section-header">
+        <div class="section-num-big">01</div>
+        <div class="section-header-text">
+          <div class="section-title">Before Docker</div>
+          <div class="section-subtitle">How teams shipped new versions before 2013, and what that cost them</div>
+        </div>
+      </div>
+
+      <p>Docker was first shown in <strong>March 2013</strong>, in a five-minute lightning talk by Solomon Hykes at PyCon. His company, dotCloud, ran a hosting platform and had built container tooling for itself. They open-sourced it that same week, and the company later renamed itself Docker Inc.</p>
+      <p>Docker did not invent containers. The Linux kernel already had the pieces. What Docker added was a simple CLI, a portable image format, the Dockerfile and a public registry. That made containers usable by ordinary developers.</p>
+
+      <h3>Timeline</h3>
+      <div class="flow-diagram">
+        <div class="flow-step"><div class="flow-connector"><div class="flow-dot flow-dot-accent"></div><div class="flow-line"></div></div>
+          <div class="flow-content"><div class="flow-title"><span class="flow-when">1979</span>chroot</div><div class="flow-desc">A process can be given a different root folder. The first isolation idea in Unix.</div></div></div>
+        <div class="flow-step"><div class="flow-connector"><div class="flow-dot flow-dot-accent"></div><div class="flow-line"></div></div>
+          <div class="flow-content"><div class="flow-title"><span class="flow-when">2000–2004</span>FreeBSD Jails, Solaris Zones</div><div class="flow-desc">Real OS-level isolation, but only on those operating systems.</div></div></div>
+        <div class="flow-step"><div class="flow-connector"><div class="flow-dot flow-dot-accent"></div><div class="flow-line"></div></div>
+          <div class="flow-content"><div class="flow-title"><span class="flow-when">2005–2012</span>Puppet, Chef, Ansible</div><div class="flow-desc">Describe the server's desired state in code and let a tool apply it. Reduced drift, but runs were slow and could fail halfway.</div></div></div>
+        <div class="flow-step"><div class="flow-connector"><div class="flow-dot flow-dot-accent"></div><div class="flow-line"></div></div>
+          <div class="flow-content"><div class="flow-title"><span class="flow-when">2006</span>AWS EC2 and Capistrano</div><div class="flow-desc">Servers rented through an API. Deploys were SSH, <code>git pull</code>, then switching a symlink to the new release folder.</div></div></div>
+        <div class="flow-step"><div class="flow-connector"><div class="flow-dot flow-dot-accent"></div><div class="flow-line"></div></div>
+          <div class="flow-content"><div class="flow-title"><span class="flow-when">2007</span>Heroku</div><div class="flow-desc"><code>git push heroku master</code> and the platform built and ran your app. Easy, but locked to the stacks it supported.</div></div></div>
+        <div class="flow-step"><div class="flow-connector"><div class="flow-dot flow-dot-accent"></div><div class="flow-line"></div></div>
+          <div class="flow-content"><div class="flow-title"><span class="flow-when">2008</span>cgroups and LXC in Linux</div><div class="flow-desc">The kernel can isolate and limit processes. The tooling was hard to use and there was no portable image format.</div></div></div>
+        <div class="flow-step"><div class="flow-connector"><div class="flow-dot flow-dot-accent"></div><div class="flow-line"></div></div>
+          <div class="flow-content"><div class="flow-title"><span class="flow-when">2009</span>The word "DevOps"</div><div class="flow-desc">Patrick Debois runs the first DevOpsDays. Flickr presents "10+ deploys per day". Frequent automated deploys become the goal.</div></div></div>
+        <div class="flow-step"><div class="flow-connector"><div class="flow-dot flow-dot-accent"></div><div class="flow-line"></div></div>
+          <div class="flow-content"><div class="flow-title"><span class="flow-when">Mar 2013</span>Docker at PyCon</div><div class="flow-desc">Open-sourced the same week. Docker 1.0 ships in June 2014, the same month Kubernetes is announced.</div></div></div>
+        <div class="flow-step"><div class="flow-connector"><div class="flow-dot flow-dot-green"></div></div>
+          <div class="flow-content"><div class="flow-title"><span class="flow-when">2015</span>Open Container Initiative (OCI)</div><div class="flow-desc">Image and runtime formats become open standards. Images built with Docker now run on any OCI runtime.</div></div></div>
+      </div>
+
+      <h3>A typical deploy in 2007</h3>
+      <div class="scale-diagram">
+        <span class="highlight">Developer merges code</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+        SSH into server 1, then server 2, then server 3 …<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+        <span class="highlight">git pull · npm install / bundle install on that server</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+        Run DB migrations · restart the process<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+        <span class="red">Hope the server's libraries match your laptop ✗</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="compare-table">
+          <thead><tr><th>Approach</th><th>How it worked</th><th>What hurt</th></tr></thead>
+          <tbody>
+            <tr><td class="cell-title">FTP / SSH by hand</td><td class="cell-muted">Upload files or <code>git pull</code> on the live server, restart Apache or Node</td><td>Every server became a "pet" nobody fully understood</td></tr>
+            <tr><td class="cell-title">Packages</td><td class="cell-muted">Ship a <code>.war</code>, <code>.deb</code> or <code>.rpm</code></td><td>The runtime (JDK, system libs) still had to match on each box</td></tr>
+            <tr><td class="cell-title">Deploy scripts</td><td class="cell-muted">Capistrano, shell scripts, rsync</td><td>Rollback was easy for code, painful for the database</td></tr>
+            <tr><td class="cell-title">Config management</td><td class="cell-muted">Puppet, Chef, Ansible converge servers to a declared state</td><td>Slow, could fail halfway; servers built months apart still differed</td></tr>
+            <tr><td class="cell-title">VM images</td><td class="cell-muted">Bake an AMI per release, boot new instances</td><td>GB-sized images, 20–40 min to bake, minutes to boot</td></tr>
+            <tr><td class="cell-title">PaaS</td><td class="cell-muted">Heroku, App Engine build and run your app</td><td>Locked to supported languages and limits</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note-box">
+        <div class="note-box-icon">💡</div>
+        <p class="note-box-text"><strong>How often did teams deploy?</strong> Enterprises released quarterly or yearly. Most startups shipped weekly or every few weeks. Flickr, IMVU and Etsy deployed many times a day around 2009–2011, without Docker. High frequency came from automation and culture. Docker made that reliability cheap enough for ordinary teams.</p>
+      </div>
+
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 1 of 2</div>
+        <p class="quiz-question">When and where was Docker first shown publicly?</p>
+        <div class="quiz-options" id="quiz-hist-1">
+          <button onclick="answerQuiz('quiz-hist-1', this, false)" class="quiz-option">A &nbsp;—&nbsp; 2006, as part of the AWS EC2 launch</button>
+          <button onclick="answerQuiz('quiz-hist-1', this, true)" class="quiz-option">B &nbsp;—&nbsp; March 2013, in a lightning talk at PyCon</button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-hist-1-feedback"></div>
+      </div>
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 2 of 2</div>
+        <p class="quiz-question">Did containers exist before Docker?</p>
+        <div class="quiz-options" id="quiz-hist-2">
+          <button onclick="answerQuiz('quiz-hist-2', this, false)" class="quiz-option">A &nbsp;—&nbsp; No, Docker invented process isolation</button>
+          <button onclick="answerQuiz('quiz-hist-2', this, true)" class="quiz-option">B &nbsp;—&nbsp; Yes. chroot, jails, zones, cgroups and LXC existed; Docker made them easy and portable</button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-hist-2-feedback"></div>
+      </div>
+    </section>
+
+    <!-- ═════════ 02 DRIFT ═════════ -->
+    <section class="section-block animate-fade-up" id="drift">
+      <div class="section-header">
+        <div class="section-num-big">02</div>
+        <div class="section-header-text">
+          <div class="section-title">The Real Problem: Configuration Drift</div>
+          <div class="section-subtitle">Why the same code behaved differently on different servers</div>
+        </div>
+      </div>
+
+      <div class="concept-box">
+        <div class="concept-box-label">Key Concept</div>
+        <p class="concept-box-text"><strong>Configuration drift</strong> happens when servers that should be identical slowly become different. Each was set up by hand, at a different time, with whatever package versions were current that day. Nobody notices until a deploy works on some servers and fails on others.</p>
+      </div>
+
+      <div class="scale-diagram">
+        <span class="highlight">Server 1</span> (set up in January) &nbsp;→ Node 18.17 · libssl 1.1 · ImageMagick 6<br>
+        <span class="highlight">Server 2</span> (set up in March) &nbsp;&nbsp;&nbsp;→ Node 18.17 · libssl 1.1 · ImageMagick 6<br>
+        <span class="highlight">Server 5</span> (set up in July) &nbsp;&nbsp;&nbsp;&nbsp;→ Node 18.19 · libssl 3 &nbsp;&nbsp;· ImageMagick 7<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+        <span class="green">Deploy succeeds on servers 1–4</span><br>
+        <span class="red">Server 5 crashes on start ✗</span>
+      </div>
+
+      <p>The same problem shows up on a smaller scale as <strong>"it works on my machine"</strong>. The developer runs macOS with one set of libraries, staging runs Ubuntu with another, production runs a third. Docker's answer is to ship the app <strong>together with its environment</strong> as one frozen package, the image. Every server runs exactly the same bytes.</p>
+
+      <h3>What Docker fixes, and what it doesn't</h3>
+      <div class="table-wrap">
+        <table class="compare-table">
+          <thead><tr><th>Problem</th><th>Docker?</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td class="cell-title">Configuration drift</td><td class="cell-highlight">Fixed ✓</td><td>Every container starts from the same immutable image. The host OS can still drift, so hosts are managed separately.</td></tr>
+            <tr><td class="cell-title">"Works on my machine"</td><td class="cell-highlight">Fixed ✓</td><td>Your laptop runs the same image as production.</td></tr>
+            <tr><td class="cell-title">Slow, heavy VM images</td><td class="cell-highlight">Fixed ✓</td><td>Layered builds take seconds to minutes; containers start in seconds.</td></tr>
+            <tr><td class="cell-title">Code rollback</td><td class="cell-highlight">Fixed ✓</td><td>Run the previous image tag. Code and environment come back together.</td></tr>
+            <tr><td class="cell-title">Database rollback</td><td class="cell-no">Not fixed</td><td>A migration that dropped a column is not undone by an old image. Use backward-compatible migrations.</td></tr>
+            <tr><td class="cell-title">Mixed versions mid-deploy</td><td class="cell-no">Not fixed</td><td>During a rolling update, old and new versions still serve traffic together. That is a deployment-strategy problem.</td></tr>
+            <tr><td class="cell-title">Scaling, self-healing, load balancing</td><td class="cell-no">Not fixed</td><td>Orchestrators handle these: Kubernetes, ECS.</td></tr>
+            <tr><td class="cell-title">Secrets</td><td class="cell-no">Not fixed</td><td>You can still bake an API key into an image by mistake.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="concept-box">
+        <div class="concept-box-label">Remember</div>
+        <p class="concept-box-text"><strong>Docker</strong> standardized what you ship. <strong>Orchestration</strong> standardized how it runs. <strong>Deployment strategy</strong> still decides how one version replaces another.</p>
+      </div>
+
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 1 of 2</div>
+        <p class="quiz-question">You deploy to five servers. It works on four and crashes on the fifth because that server has a newer system library. What is this called?</p>
+        <div class="quiz-options" id="quiz-drift-1">
+          <button onclick="answerQuiz('quiz-drift-1', this, true)" class="quiz-option">A &nbsp;—&nbsp; Configuration drift</button>
+          <button onclick="answerQuiz('quiz-drift-1', this, false)" class="quiz-option">B &nbsp;—&nbsp; Mixed versions mid-deploy</button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-drift-1-feedback"></div>
+      </div>
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 2 of 2</div>
+        <p class="quiz-question">Version v42 ran a migration that dropped a column. You roll back to the v41 image. Is the column back?</p>
+        <div class="quiz-options" id="quiz-drift-2">
+          <button onclick="answerQuiz('quiz-drift-2', this, false)" class="quiz-option">A &nbsp;—&nbsp; Yes, the old image restores the old database</button>
+          <button onclick="answerQuiz('quiz-drift-2', this, true)" class="quiz-option">B &nbsp;—&nbsp; No. Database state lives outside the image</button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-drift-2-feedback"></div>
+      </div>
+    </section>
+
+    <!-- ═════════ 03 WHAT IS DOCKER ═════════ -->
+    <section class="section-block animate-fade-up" id="what-is-docker">
+      <div class="section-header">
+        <div class="section-num-big">03</div>
+        <div class="section-header-text">
+          <div class="section-title">What Exactly Is Docker?</div>
+          <div class="section-subtitle">The definition, the analogy, and the parts you will hear about</div>
+        </div>
+      </div>
+
+      <div class="concept-box">
+        <div class="concept-box-label">Definition</div>
+        <p class="concept-box-text"><strong>Docker</strong> is a platform to build, ship and run applications in <strong>containers</strong>. It packages your app with its runtime, libraries and config into an <strong>image</strong>. Any machine with a container runtime can run that image as an isolated process, a <strong>container</strong>.</p>
+      </div>
+
+      <p>The name comes from shipping. Before standard shipping containers, cargo was loaded piece by piece, and every port handled it differently. A standard steel box fits every ship, truck and crane, so nobody cares what is inside. A Docker image is that standard box for software: your laptop, a CI runner, an EC2 instance and a Kubernetes node all handle it the same way.</p>
+
+      <h3>The pieces you'll hear about</h3>
+      <div class="table-wrap">
+        <table class="flag-table">
+          <thead><tr><th>Term</th><th>What it is</th></tr></thead>
+          <tbody>
+            <tr><td><span class="mono-ink">Docker CLI</span></td><td>The <code>docker</code> command you type. It only sends requests; it does not run containers itself.</td></tr>
+            <tr><td><span class="mono-ink">Docker Engine</span></td><td>The background service (<code>dockerd</code>) that builds images and runs containers.</td></tr>
+            <tr><td><span class="mono-ink">Dockerfile</span></td><td>A text recipe that says how to build an image.</td></tr>
+            <tr><td><span class="mono-ink">Image</span></td><td>A read-only package: filesystem layers plus metadata such as the start command.</td></tr>
+            <tr><td><span class="mono-ink">Container</span></td><td>A running (or stopped) instance of an image, with its own writable layer.</td></tr>
+            <tr><td><span class="mono-ink">Registry</span></td><td>A server that stores images: Docker Hub, Amazon ECR, GitHub Container Registry.</td></tr>
+            <tr><td><span class="mono-ink">Docker Compose</span></td><td>Runs a multi-container app (API + DB + cache) from one YAML file.</td></tr>
+            <tr><td><span class="mono-ink">Docker Desktop</span></td><td>The Mac/Windows app. It bundles the engine inside a small Linux VM.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note-box">
+        <div class="note-box-icon">💡</div>
+        <p class="note-box-text"><strong>Docker is a product; containers are a technology.</strong> Because image and runtime formats follow the OCI standard, an image you build with Docker also runs on containerd, Podman and every Kubernetes cluster.</p>
+      </div>
+
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 1 of 2</div>
+        <p class="quiz-question">Which statement describes Docker best?</p>
+        <div class="quiz-options" id="quiz-what-1">
+          <button onclick="answerQuiz('quiz-what-1', this, false)" class="quiz-option">A &nbsp;—&nbsp; A lightweight virtual machine that boots its own kernel</button>
+          <button onclick="answerQuiz('quiz-what-1', this, true)" class="quiz-option">B &nbsp;—&nbsp; A tool that packages an app with its environment and runs it as an isolated process</button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-what-1-feedback"></div>
+      </div>
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 2 of 2</div>
+        <p class="quiz-question">Which file describes how to build a single image?</p>
+        <div class="quiz-options" id="quiz-what-2">
+          <button onclick="answerQuiz('quiz-what-2', this, true)" class="quiz-option">A &nbsp;—&nbsp; Dockerfile</button>
+          <button onclick="answerQuiz('quiz-what-2', this, false)" class="quiz-option">B &nbsp;—&nbsp; compose.yaml</button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-what-2-feedback"></div>
+      </div>
+    </section>
+
+    <!-- ═════════ 04 HOW IT WORKS ═════════ -->
+    <section class="section-block animate-fade-up" id="how-it-works">
+      <div class="section-header">
+        <div class="section-num-big">04</div>
+        <div class="section-header-text">
+          <div class="section-title">How Docker Works</div>
+          <div class="section-subtitle">The engine's layers and the three kernel features underneath every container</div>
+        </div>
+      </div>
+
+      <div class="concept-box">
+        <div class="concept-box-label">Key Concept</div>
+        <p class="concept-box-text">A container is <strong>a normal Linux process</strong> with a restricted view of the system (<strong>namespaces</strong>), a resource budget (<strong>cgroups</strong>), and a layered filesystem (<strong>overlay2</strong>). There is no second operating system inside it.</p>
+      </div>
+
+      <h3>The chain from your command to a process</h3>
+      <div class="flow-diagram">
+        <div class="flow-step"><div class="flow-connector"><div class="flow-dot flow-dot-accent"></div><div class="flow-line"></div></div>
+          <div class="flow-content"><div class="flow-title">docker CLI</div><div class="flow-desc">Turns your command into a REST API call, sent over the Unix socket <code>/var/run/docker.sock</code>.</div></div></div>
+        <div class="flow-step"><div class="flow-connector"><div class="flow-dot flow-dot-accent"></div><div class="flow-line"></div></div>
+          <div class="flow-content"><div class="flow-title">dockerd (Docker daemon)</div><div class="flow-desc">Manages images, builds, networks and volumes. Hands container work to containerd.</div></div></div>
+        <div class="flow-step"><div class="flow-connector"><div class="flow-dot flow-dot-accent"></div><div class="flow-line"></div></div>
+          <div class="flow-content"><div class="flow-title">containerd</div><div class="flow-desc">Pulls and stores images, supervises container lifecycles. Kubernetes talks to containerd directly.</div></div></div>
+        <div class="flow-step"><div class="flow-connector"><div class="flow-dot flow-dot-accent"></div><div class="flow-line"></div></div>
+          <div class="flow-content"><div class="flow-title">runc</div><div class="flow-desc">The low-level OCI runtime. Asks the kernel to create namespaces and cgroups, starts the process, then exits.</div></div></div>
+        <div class="flow-step"><div class="flow-connector"><div class="flow-dot flow-dot-green"></div></div>
+          <div class="flow-content"><div class="flow-title">Your process</div><div class="flow-desc">For example <code>node server.js</code>, running on the host's kernel inside its isolation.</div></div></div>
+      </div>
+
+      <h3>Three kernel features</h3>
+      <h4>1 · Namespaces decide what a process can see</h4>
+      <div class="table-wrap">
+        <table class="flag-table">
+          <thead><tr><th>Namespace</th><th>Isolates</th><th>Effect inside the container</th></tr></thead>
+          <tbody>
+            <tr><td><span class="flag-name">pid</span></td><td>Process IDs</td><td>Your app is PID 1 and can't see host processes</td></tr>
+            <tr><td><span class="flag-name">net</span></td><td>Network stack</td><td>Its own IP, ports and routing table</td></tr>
+            <tr><td><span class="flag-name">mnt</span></td><td>Mount points</td><td>Its own filesystem tree built from the image</td></tr>
+            <tr><td><span class="flag-name">uts</span></td><td>Hostname</td><td>Its own hostname (the container ID by default)</td></tr>
+            <tr><td><span class="flag-name">ipc</span></td><td>Shared memory, queues</td><td>Can't touch other processes' shared memory</td></tr>
+            <tr><td><span class="flag-name">user</span></td><td>User and group IDs</td><td>Root inside can map to an unprivileged user outside (when enabled)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>2 · cgroups decide how much it can use</h4>
+      <p>Control groups cap CPU, memory, process count and disk I/O. Without limits, one leaking container can starve every other container on the machine.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">Terminal</span><button onclick="copyCode(this)" class="code-copy-btn">copy</button></div>
+<pre class="code-pre"><span class="token-command">docker</span> run <span class="token-flag">-d</span> <span class="token-flag">--memory</span> <span class="token-val">512m</span> <span class="token-flag">--cpus</span> <span class="token-val">1</span> <span class="token-flag">--name</span> <span class="token-val">api</span> <span class="token-val">my-api:v1</span>
+<span class="token-comment"># If the app uses more than 512 MB, the kernel kills it (OOMKilled)</span></pre>
+      </div>
+
+      <h4>3 · Union filesystem stacks the layers</h4>
+      <p>The <code>overlay2</code> driver stacks the image's read-only layers and puts one thin writable layer on top for each container. Ten containers from the same image share the same layers on disk. More on this in section 06.</p>
+
+      <h3>See it for yourself</h3>
+      <p>On a Linux host, a container's process shows up in the host's process list like any other program.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">Terminal · Linux host</span><button onclick="copyCode(this)" class="code-copy-btn">copy</button></div>
+<pre class="code-pre"><span class="token-command">docker</span> run <span class="token-flag">-d</span> <span class="token-flag">--name</span> <span class="token-val">web</span> <span class="token-val">nginx:alpine</span>
+<span class="token-command">ps</span> aux <span class="token-operator">|</span> <span class="token-command">grep</span> <span class="token-string">"nginx: master"</span>    <span class="token-comment"># visible on the host</span>
+<span class="token-command">docker</span> exec <span class="token-val">web</span> ps                <span class="token-comment"># inside: nginx is PID 1, nothing else visible</span></pre>
+      </div>
+
+      <h3>Step through a <code>docker run</code></h3>
+      <div class="diagram-box" id="run-diagram">
+        <div class="diagram-head">
+          <div class="diagram-cmd">$ <span>docker run -d -p 8080:3000 my-api:v2</span></div>
+        </div>
+        <div class="diagram-scroll">
+          <svg viewBox="0 0 680 300" role="img" aria-labelledby="dg-title">
+            <title id="dg-title">What happens when you run docker run</title>
+            <defs>
+              <marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path class="dg-arrow" d="M1 1L9 5L1 9z"/>
+              </marker>
+            </defs>
+            <path id="e-cli" class="dg-edge" d="M150 155 H216" marker-end="url(#arrowhead)"/>
+            <path id="e-check" class="dg-edge" d="M295 130 V80" marker-end="url(#arrowhead)"/>
+            <path id="e-pull" class="dg-edge" d="M470 48 H374" marker-end="url(#arrowhead)"/>
+            <path id="e-create" class="dg-edge" d="M370 160 L466 180" marker-end="url(#arrowhead)"/>
+            <path id="e-req" class="dg-edge" d="M150 260 H216" marker-end="url(#arrowhead)"/>
+            <path id="e-port" class="dg-edge" d="M370 255 L466 218" marker-end="url(#arrowhead)"/>
+
+            <g class="dg-node" id="n-cli"><rect x="30" y="130" width="120" height="50" rx="6"/><text class="dg-t" x="90" y="151" text-anchor="middle">Docker CLI</text><text class="dg-s" x="90" y="168" text-anchor="middle">your terminal</text></g>
+            <g class="dg-node" id="n-daemon"><rect x="220" y="130" width="150" height="50" rx="6"/><text class="dg-t" x="295" y="151" text-anchor="middle">dockerd</text><text class="dg-s" x="295" y="168" text-anchor="middle">containerd → runc</text></g>
+            <g class="dg-node" id="n-images"><rect x="220" y="20" width="150" height="56" rx="6"/><text class="dg-t" x="295" y="44" text-anchor="middle">Local images</text><text class="dg-s" x="295" y="61" text-anchor="middle">my-api:v2 present?</text></g>
+            <g class="dg-node" id="n-registry"><rect x="470" y="20" width="180" height="56" rx="6"/><text class="dg-t" x="560" y="44" text-anchor="middle">Registry</text><text class="dg-s" x="560" y="61" text-anchor="middle">Docker Hub / ECR</text></g>
+            <g class="dg-node" id="n-container"><rect x="470" y="140" width="180" height="90" rx="6"/><text class="dg-t" x="560" y="166" text-anchor="middle">Container</text><text class="dg-s" x="560" y="186" text-anchor="middle">namespaces + cgroups</text><text class="dg-s" x="560" y="202" text-anchor="middle">writable layer</text><text class="dg-s" x="560" y="218" text-anchor="middle">PID 1: node server.js</text></g>
+            <g class="dg-node" id="n-host"><rect x="220" y="235" width="150" height="50" rx="6"/><text class="dg-t" x="295" y="256" text-anchor="middle">Host port :8080</text><text class="dg-s" x="295" y="273" text-anchor="middle">NAT rule → :3000</text></g>
+            <g class="dg-node" id="n-browser"><rect x="30" y="235" width="120" height="50" rx="6"/><text class="dg-t" x="90" y="256" text-anchor="middle">Browser</text><text class="dg-s" x="90" y="273" text-anchor="middle">localhost:8080</text></g>
+          </svg>
+        </div>
+        <div class="diagram-caption" aria-live="polite">
+          <div class="diagram-step-title" id="dg-step-title">You run the command</div>
+          <div class="diagram-step-desc" id="dg-step-desc"></div>
+        </div>
+        <div class="diagram-controls">
+          <button class="step-btn" id="dg-back" type="button">← Back</button>
+          <span class="step-counter" id="dg-counter">Step 1 / 7</span>
+          <button class="step-btn" id="dg-next" type="button">Forward →</button>
+        </div>
+      </div>
+
+      <div class="note-box">
+        <div class="note-box-icon">💡</div>
+        <p class="note-box-text"><strong>Mac and Windows:</strong> Linux containers need a Linux kernel. Docker Desktop quietly runs a small Linux VM and your containers run inside it. On a Linux server or an EKS node, there is no VM layer for Docker.</p>
+      </div>
+      <div class="warning-box">
+        <div class="warning-box-icon">⚠️</div>
+        <p class="warning-box-text"><strong>Access to <code>/var/run/docker.sock</code> is root access to the host.</strong> Anyone who can talk to the daemon can start a privileged container that mounts the host's disk. Never mount the socket into a container you don't fully trust.</p>
+      </div>
+
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 1 of 2</div>
+        <p class="quiz-question">Which kernel feature limits how much memory a container can use?</p>
+        <div class="quiz-options" id="quiz-how-1">
+          <button onclick="answerQuiz('quiz-how-1', this, false)" class="quiz-option">A &nbsp;—&nbsp; Namespaces</button>
+          <button onclick="answerQuiz('quiz-how-1', this, true)" class="quiz-option">B &nbsp;—&nbsp; cgroups</button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-how-1-feedback"></div>
+      </div>
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 2 of 2</div>
+        <p class="quiz-question">Why does Docker Desktop on macOS run a hidden Linux VM?</p>
+        <div class="quiz-options" id="quiz-how-2">
+          <button onclick="answerQuiz('quiz-how-2', this, true)" class="quiz-option">A &nbsp;—&nbsp; Linux containers share a Linux kernel, and macOS doesn't have one</button>
+          <button onclick="answerQuiz('quiz-how-2', this, false)" class="quiz-option">B &nbsp;—&nbsp; Docker needs a separate VM for every container</button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-how-2-feedback"></div>
+      </div>
+    </section>
+
+    <!-- ═════════ 05 VS VM ═════════ -->
+    <section class="section-block animate-fade-up" id="vs-vm">
+      <div class="section-header">
+        <div class="section-num-big">05</div>
+        <div class="section-header-text">
+          <div class="section-title">Containers vs Virtual Machines</div>
+          <div class="section-subtitle">Two ways to isolate software, plus the other tools in the container world</div>
+        </div>
+      </div>
+
+      <p>A VM virtualizes <strong>hardware</strong>: a hypervisor pretends to be a full computer, and each VM boots its own operating system and kernel. A container virtualizes the <strong>operating system</strong>: every container shares the host's kernel and only gets its own view of it.</p>
+
+      <div class="stack-compare">
+        <div class="stack-col">
+          <div class="stack-title">Virtual machines</div>
+          <div class="stack-body">
+            <div class="stack-row"><div class="cell app">App A</div><div class="cell app">App B</div><div class="cell app">App C</div></div>
+            <div class="stack-row"><div class="cell lib">Bins / Libs</div><div class="cell lib">Bins / Libs</div><div class="cell lib">Bins / Libs</div></div>
+            <div class="stack-row"><div class="cell os">Guest OS + kernel</div><div class="cell os">Guest OS + kernel</div><div class="cell os">Guest OS + kernel</div></div>
+            <div class="stack-row full"><div class="cell eng">Hypervisor (KVM, Xen, VMware)</div></div>
+            <div class="stack-row full"><div class="cell host">Host OS / Infrastructure</div></div>
+            <div class="stack-row full"><div class="cell hw">Hardware</div></div>
+          </div>
+          <div class="stack-foot">Each VM boots its own kernel: <strong>GBs in size, minutes to start</strong>.</div>
+        </div>
+        <div class="stack-col">
+          <div class="stack-title">Containers</div>
+          <div class="stack-body">
+            <div class="stack-row"><div class="cell app">App A</div><div class="cell app">App B</div><div class="cell app">App C</div></div>
+            <div class="stack-row"><div class="cell lib">Bins / Libs</div><div class="cell lib">Bins / Libs</div><div class="cell lib">Bins / Libs</div></div>
+            <div class="stack-row full"><div class="cell eng">Container engine (dockerd · containerd · runc)</div></div>
+            <div class="stack-row full"><div class="cell host">Host OS: one shared Linux kernel</div></div>
+            <div class="stack-row full"><div class="cell hw">Hardware</div></div>
+          </div>
+          <div class="stack-foot">Containers share the host kernel: <strong>MBs in size, seconds to start</strong>.</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="compare-table">
+          <thead><tr><th>What</th><th>Virtual machine</th><th>Container</th></tr></thead>
+          <tbody>
+            <tr><td class="cell-title">Virtualizes</td><td class="cell-muted">Hardware</td><td>The OS view (namespaces, cgroups)</td></tr>
+            <tr><td class="cell-title">Kernel</td><td class="cell-muted">Own kernel per VM</td><td>Shares the host kernel</td></tr>
+            <tr><td class="cell-title">Typical size</td><td class="cell-muted">Gigabytes</td><td class="cell-highlight">Megabytes ✓</td></tr>
+            <tr><td class="cell-title">Start time</td><td class="cell-muted">Tens of seconds to minutes</td><td class="cell-highlight">Milliseconds to seconds ✓</td></tr>
+            <tr><td class="cell-title">Density per machine</td><td class="cell-muted">A handful</td><td class="cell-highlight">Dozens to hundreds ✓</td></tr>
+            <tr><td class="cell-title">Isolation strength</td><td class="cell-highlight">Strong hardware boundary ✓</td><td class="cell-muted">Weaker: a kernel bug affects every container</td></tr>
+            <tr><td class="cell-title">Run a different OS kernel</td><td class="cell-highlight">Yes, e.g. Windows on a Linux host ✓</td><td class="cell-muted">No, Linux containers need a Linux kernel</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note-box">
+        <div class="note-box-icon">💡</div>
+        <p class="note-box-text"><strong>It's not either/or.</strong> In production you usually run containers inside VMs. On EKS, your pods run on EC2 instances such as a <code>t3.medium</code>. The VM gives the hard security boundary; containers give fast, dense packaging on top.</p>
+      </div>
+
+      <h3>Alternatives and neighbours</h3>
+      <div class="table-wrap">
+        <table class="flag-table">
+          <thead><tr><th>Tool</th><th>What it is</th><th>Where you'll meet it</th></tr></thead>
+          <tbody>
+            <tr><td><span class="mono-ink">Podman</span></td><td>Docker-compatible CLI without a central daemon; runs rootless by default</td><td>Red Hat / Fedora servers, security-focused teams</td></tr>
+            <tr><td><span class="mono-ink">containerd + nerdctl</span></td><td>The runtime under Docker, usable on its own</td><td>Kubernetes nodes, including EKS</td></tr>
+            <tr><td><span class="mono-ink">CRI-O</span></td><td>A runtime built only for Kubernetes</td><td>OpenShift clusters</td></tr>
+            <tr><td><span class="mono-ink">LXC / LXD</span></td><td>"System containers" that feel like a full lightweight VM</td><td>Running whole OS environments, homelabs</td></tr>
+            <tr><td><span class="mono-ink">Firecracker</span></td><td>MicroVMs that boot in about a second with VM-level isolation</td><td>AWS Lambda and Fargate under the hood</td></tr>
+            <tr><td><span class="mono-ink">gVisor / Kata</span></td><td>Sandboxed runtimes: container speed with an extra isolation layer</td><td>Running untrusted code (sandboxes, code runners)</td></tr>
+            <tr><td><span class="mono-ink">Buildah / Kaniko</span></td><td>Build OCI images without a Docker daemon</td><td>CI pipelines that run inside Kubernetes</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Kubernetes removed its built-in Docker support (the "dockershim") in version 1.24 in 2022, and clusters now talk to containerd directly. Your Docker-built images still run fine there, because they are OCI images.</p>
+
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 1 of 2</div>
+        <p class="quiz-question">Why does a container start so much faster than a VM?</p>
+        <div class="quiz-options" id="quiz-vm-1">
+          <button onclick="answerQuiz('quiz-vm-1', this, true)" class="quiz-option">A &nbsp;—&nbsp; It doesn't boot an OS; it starts a process on a kernel that is already running</button>
+          <button onclick="answerQuiz('quiz-vm-1', this, false)" class="quiz-option">B &nbsp;—&nbsp; It uses a faster hypervisor</button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-vm-1-feedback"></div>
+      </div>
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 2 of 2</div>
+        <p class="quiz-question">You must run a Windows-only app on a Linux server with a strong isolation boundary. What do you use?</p>
+        <div class="quiz-options" id="quiz-vm-2">
+          <button onclick="answerQuiz('quiz-vm-2', this, false)" class="quiz-option">A &nbsp;—&nbsp; A Linux container</button>
+          <button onclick="answerQuiz('quiz-vm-2', this, true)" class="quiz-option">B &nbsp;—&nbsp; A virtual machine</button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-vm-2-feedback"></div>
+      </div>
+    </section>
+
+    <!-- ═════════ 06 IMAGES ═════════ -->
+    <section class="section-block animate-fade-up" id="images">
+      <div class="section-header">
+        <div class="section-num-big">06</div>
+        <div class="section-header-text">
+          <div class="section-title">Images</div>
+          <div class="section-subtitle">Read-only layers, build caching, and how images are named</div>
+        </div>
+      </div>
+
+      <div class="concept-box">
+        <div class="concept-box-label">Key Concept</div>
+        <p class="concept-box-text">An <strong>image</strong> is a read-only template: a stack of filesystem layers plus metadata (start command, env vars, exposed ports, user). An image relates to a container the way a <strong>class</strong> relates to an <strong>object</strong>: one image, many running instances.</p>
+      </div>
+
+      <h3>An image is a stack of layers</h3>
+      <p>Each <code>RUN</code>, <code>COPY</code> and <code>ADD</code> in a Dockerfile adds one layer. Each layer stores only what changed. Here is the Node API image from section 08, top to bottom:</p>
+
+      <div class="layer-stack">
+        <div class="layer rw"><span class="layer-kind">R/W</span><span class="layer-instr">Container writable layer</span><span class="layer-note">Created by <code>docker run</code>, deleted by <code>docker rm</code></span></div>
+        <div class="layer"><span class="layer-kind">metadata</span><span class="layer-instr">CMD ["node", "server.js"]</span><span class="layer-note">No files, just settings</span></div>
+        <div class="layer"><span class="layer-kind">metadata</span><span class="layer-instr">USER node</span><span class="layer-note">Run as non-root</span></div>
+        <div class="layer"><span class="layer-kind">R/O</span><span class="layer-instr">COPY . .</span><span class="layer-note">Your source code. Changes on almost every build</span></div>
+        <div class="layer"><span class="layer-kind">R/O</span><span class="layer-instr">RUN npm ci --omit=dev</span><span class="layer-note">node_modules. Changes only when dependencies change</span></div>
+        <div class="layer"><span class="layer-kind">R/O</span><span class="layer-instr">COPY package*.json ./</span><span class="layer-note">Dependency manifest</span></div>
+        <div class="layer"><span class="layer-kind">R/O</span><span class="layer-instr">WORKDIR /app</span><span class="layer-note">Creates the working folder</span></div>
+        <div class="layer base"><span class="layer-kind">base</span><span class="layer-instr">FROM node:24-alpine</span><span class="layer-note">Alpine Linux + Node runtime, shared with every image built on it</span></div>
+      </div>
+
+      <h3>Layer caching: order your Dockerfile</h3>
+      <p>Docker reuses a cached layer if the instruction and its input files have not changed. Once one layer changes, <strong>every layer above it is rebuilt</strong>. So put things that rarely change at the bottom and things that change often at the top.</p>
+
+      <div class="badge badge-gold">Slow</div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">Dockerfile · bad order</span><button onclick="copyCode(this)" class="code-copy-btn">copy</button></div>
+<pre class="code-pre"><span class="token-yaml-key">FROM</span> <span class="token-val">node:24-alpine</span>
+<span class="token-yaml-key">WORKDIR</span> /app
+<span class="token-yaml-key">COPY</span> . .                  <span class="token-comment"># any code change invalidates this layer...</span>
+<span class="token-yaml-key">RUN</span> npm ci <span class="token-flag">--omit=dev</span>      <span class="token-comment"># ...so npm ci re-runs on every build</span></pre>
+      </div>
+      <div class="badge badge-green">Fast</div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">Dockerfile · good order</span><button onclick="copyCode(this)" class="code-copy-btn">copy</button></div>
+<pre class="code-pre"><span class="token-yaml-key">FROM</span> <span class="token-val">node:24-alpine</span>
+<span class="token-yaml-key">WORKDIR</span> /app
+<span class="token-yaml-key">COPY</span> package*.json ./      <span class="token-comment"># changes only when dependencies change</span>
+<span class="token-yaml-key">RUN</span> npm ci <span class="token-flag">--omit=dev</span>      <span class="token-comment"># cached on most builds</span>
+<span class="token-yaml-key">COPY</span> . .                  <span class="token-comment"># only this layer rebuilds after a code change</span></pre>
+      </div>
+
+      <h3>Names, tags and digests</h3>
+      <div class="scale-diagram">
+        <span class="highlight">329599656829.dkr.ecr.ap-southeast-1.amazonaws.com</span> / <span class="green">my-api</span> : <span class="red">3f9c2ab</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;↑ registry host (omitted = Docker Hub) &nbsp;&nbsp;&nbsp;&nbsp;↑ repository &nbsp;&nbsp;↑ tag
+      </div>
+      <div class="table-wrap">
+        <table class="flag-table">
+          <thead><tr><th>Part</th><th>Example</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><span class="flag-name">tag</span></td><td><span class="flag-val">my-api:v2</span></td><td>A movable label. Someone can push a different image to the same tag.</td></tr>
+            <tr><td><span class="flag-name">digest</span></td><td><span class="flag-val">my-api@sha256:9b1e…</span></td><td>A hash of the image contents. Always points to exactly the same bytes.</td></tr>
+            <tr><td><span class="flag-name">official image</span></td><td><span class="flag-val">node, nginx, mongo</span></td><td>Short names on Docker Hub, maintained by Docker and upstream projects.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="warning-box">
+        <div class="warning-box-icon">⚠️</div>
+        <p class="warning-box-text"><strong><code>latest</code> does not mean newest.</strong> It is only the tag Docker uses when you don't write one. Two servers pulling <code>my-api:latest</code> a day apart can get different images. That is configuration drift again.</p>
+      </div>
+
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 1 of 2</div>
+        <p class="quiz-question">Your Dockerfile copies <code>package*.json</code>, runs <code>npm ci</code>, then copies the source. You edit one line in <code>server.js</code> and rebuild. What re-runs?</p>
+        <div class="quiz-options" id="quiz-img-1">
+          <button onclick="answerQuiz('quiz-img-1', this, true)" class="quiz-option">A &nbsp;—&nbsp; Only <code>COPY . .</code> and anything after it</button>
+          <button onclick="answerQuiz('quiz-img-1', this, false)" class="quiz-option">B &nbsp;—&nbsp; Every layer, including <code>npm ci</code></button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-img-1-feedback"></div>
+      </div>
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 2 of 2</div>
+        <p class="quiz-question">Which reference always points to exactly the same image contents?</p>
+        <div class="quiz-options" id="quiz-img-2">
+          <button onclick="answerQuiz('quiz-img-2', this, false)" class="quiz-option">A &nbsp;—&nbsp; <code>my-api:latest</code></button>
+          <button onclick="answerQuiz('quiz-img-2', this, true)" class="quiz-option">B &nbsp;—&nbsp; <code>my-api@sha256:…</code></button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-img-2-feedback"></div>
+      </div>
+    </section>
+
+    <!-- ═════════ 07 CONTAINERS ═════════ -->
+    <section class="section-block animate-fade-up" id="containers">
+      <div class="section-header">
+        <div class="section-num-big">07</div>
+        <div class="section-header-text">
+          <div class="section-title">Containers</div>
+          <div class="section-subtitle">The running instance: lifecycle, temporary storage, and shutdown signals</div>
+        </div>
+      </div>
+
+      <div class="concept-box">
+        <div class="concept-box-label">Key Concept</div>
+        <p class="concept-box-text">A <strong>container</strong> is an image plus a thin writable layer plus one isolated process. When that main process exits, the container stops. A container is not a small server you log into and maintain; it is a process you replace.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="compare-table">
+          <thead><tr><th>What</th><th>Image</th><th>Container</th></tr></thead>
+          <tbody>
+            <tr><td class="cell-title">Nature</td><td class="cell-muted">Read-only template</td><td>Running (or stopped) instance</td></tr>
+            <tr><td class="cell-title">Writable?</td><td class="cell-muted">No</td><td>Yes, through its own top layer</td></tr>
+            <tr><td class="cell-title">How many?</td><td class="cell-muted">One per version</td><td>Any number from the same image</td></tr>
+            <tr><td class="cell-title">Created by</td><td class="cell-muted"><code>docker build</code> or <code>docker pull</code></td><td><code>docker run</code> or <code>docker create</code></td></tr>
+            <tr><td class="cell-title">Analogy</td><td class="cell-muted">Class / recipe</td><td>Object / the dish</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Lifecycle</h3>
+      <div class="scale-diagram">
+        <span class="highlight">docker create</span> → <span class="green">created</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;↓ docker start<br>
+        <span class="green">running</span> ⇄ <span class="highlight">paused</span> &nbsp;(docker pause / unpause)<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;↓ docker stop · or the main process exits · or it crashes<br>
+        <span class="highlight">exited</span> &nbsp;(still on disk, logs and writable layer kept)<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;↓ docker rm<br>
+        <span class="red">removed</span> &nbsp;(writable layer gone for good)
+      </div>
+      <p><code>docker run</code> is simply <code>create</code> + <code>start</code> in one command.</p>
+
+      <h3>Containers are temporary</h3>
+      <p>Anything the app writes inside the container, such as uploads, a SQLite file or logs written to disk, lives in the writable layer and disappears with <code>docker rm</code>. Data that must survive goes in a <strong>volume</strong> (section 10) or an external service such as S3 or a managed database.</p>
+
+      <h3>PID 1 and graceful shutdown</h3>
+      <p><code>docker stop</code> sends <strong>SIGTERM</strong> to PID 1, waits 10 seconds, then sends <strong>SIGKILL</strong>. Kubernetes does the same during every rolling update. If your app ignores SIGTERM, in-flight requests are cut off on every deploy.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">server.js</span><button onclick="copyCode(this)" class="code-copy-btn">copy</button></div>
+<pre class="code-pre"><span class="token-command">const</span> server = app.listen(<span class="token-val">3000</span>, <span class="token-string">'0.0.0.0'</span>);
+
+process.on(<span class="token-string">'SIGTERM'</span>, () <span class="token-operator">=&gt;</span> {
+  <span class="token-comment">// stop accepting new connections, finish the current ones</span>
+  server.close(() <span class="token-operator">=&gt;</span> process.exit(<span class="token-val">0</span>));
+});</pre>
+      </div>
+      <div class="note-box">
+        <div class="note-box-icon">💡</div>
+        <p class="note-box-text"><strong>Use the exec form of CMD:</strong> <code>CMD ["node", "server.js"]</code>. The shell form, <code>CMD node server.js</code>, runs your app under <code>/bin/sh -c</code>, so the shell becomes PID 1 and may not forward SIGTERM to Node. Also avoid <code>npm start</code> as the start command for the same reason.</p>
+      </div>
+
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 1 of 2</div>
+        <p class="quiz-question">A container saved user uploads to <code>/app/uploads</code> with no volume. You run <code>docker rm</code> on it. What happens to the files?</p>
+        <div class="quiz-options" id="quiz-ctr-1">
+          <button onclick="answerQuiz('quiz-ctr-1', this, true)" class="quiz-option">A &nbsp;—&nbsp; They are gone with the writable layer</button>
+          <button onclick="answerQuiz('quiz-ctr-1', this, false)" class="quiz-option">B &nbsp;—&nbsp; They are saved back into the image</button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-ctr-1-feedback"></div>
+      </div>
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 2 of 2</div>
+        <p class="quiz-question">What does <code>docker stop</code> do first?</p>
+        <div class="quiz-options" id="quiz-ctr-2">
+          <button onclick="answerQuiz('quiz-ctr-2', this, false)" class="quiz-option">A &nbsp;—&nbsp; Kills the process immediately with SIGKILL</button>
+          <button onclick="answerQuiz('quiz-ctr-2', this, true)" class="quiz-option">B &nbsp;—&nbsp; Sends SIGTERM, waits 10 seconds by default, then SIGKILL</button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-ctr-2-feedback"></div>
+      </div>
+    </section>
+
+    <!-- ═════════ 08 DOCKERFILE ═════════ -->
+    <section class="section-block animate-fade-up" id="dockerfile">
+      <div class="section-header">
+        <div class="section-num-big">08</div>
+        <div class="section-header-text">
+          <div class="section-title">Writing a Dockerfile</div>
+          <div class="section-subtitle">A production-ready Express API, a multi-stage React build, and what each instruction does</div>
+        </div>
+      </div>
+
+      <div class="badge badge-accent">Step 1 — Express API</div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">Dockerfile</span><button onclick="copyCode(this)" class="code-copy-btn">copy</button></div>
+<pre class="code-pre"><span class="token-yaml-key">FROM</span> <span class="token-val">node:24-alpine</span>
+
+<span class="token-yaml-key">WORKDIR</span> /app
+<span class="token-yaml-key">ENV</span> NODE_ENV=<span class="token-val">production</span>
+
+<span class="token-comment"># dependencies first, so this layer stays cached</span>
+<span class="token-yaml-key">COPY</span> package*.json ./
+<span class="token-yaml-key">RUN</span> npm ci <span class="token-flag">--omit=dev</span>
+
+<span class="token-comment"># then the source code</span>
+<span class="token-yaml-key">COPY</span> . .
+
+<span class="token-comment"># don't run as root (the node image ships a "node" user)</span>
+<span class="token-yaml-key">USER</span> node
+
+<span class="token-yaml-key">EXPOSE</span> <span class="token-val">3000</span>
+<span class="token-yaml-key">CMD</span> [<span class="token-string">"node"</span>, <span class="token-string">"server.js"</span>]</pre>
+      </div>
+
+      <div class="badge badge-accent">Step 2 — .dockerignore</div>
+      <p>Everything in the build folder (the "build context") is sent to the daemon, and <code>COPY . .</code> copies all of it. Exclude what doesn't belong in the image.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">.dockerignore</span><button onclick="copyCode(this)" class="code-copy-btn">copy</button></div>
+<pre class="code-pre">node_modules
+npm-debug.log
+.env
+.env.*
+.git
+dist
+coverage
+Dockerfile
+.dockerignore</pre>
+      </div>
+      <div class="warning-box">
+        <div class="warning-box-icon">⚠️</div>
+        <p class="warning-box-text"><strong>Without a .dockerignore, <code>COPY . .</code> ships your <code>.env</code> file into the image.</strong> Anyone who can pull the image can read your database password and API keys.</p>
+      </div>
+
+      <div class="badge badge-accent">Step 3 — Build and run</div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">Terminal</span><button onclick="copyCode(this)" class="code-copy-btn">copy</button></div>
+<pre class="code-pre"><span class="token-command">docker</span> build <span class="token-flag">-t</span> <span class="token-val">my-api:v1</span> <span class="token-val">.</span>
+<span class="token-command">docker</span> run <span class="token-flag">-d</span> <span class="token-flag">-p</span> <span class="token-val">3000:3000</span> <span class="token-flag">--env-file</span> <span class="token-val">.env</span> <span class="token-flag">--name</span> <span class="token-val">api</span> <span class="token-val">my-api:v1</span></pre>
+      </div>
+      <div class="table-wrap">
+        <table class="flag-table">
+          <thead><tr><th>Flag</th><th>Value used</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><span class="flag-name">-t</span></td><td><span class="flag-val">my-api:v1</span></td><td>Names and tags the image</td></tr>
+            <tr><td><span class="flag-name">.</span></td><td><span class="flag-val">current folder</span></td><td>The build context: the files <code>COPY</code> can see</td></tr>
+            <tr><td><span class="flag-name">-f</span></td><td><span class="flag-val">Dockerfile.prod</span></td><td>Use a Dockerfile with a different name</td></tr>
+            <tr><td><span class="flag-name">--platform</span></td><td><span class="flag-val">linux/amd64</span></td><td>Build for a CPU architecture other than your laptop's (see section 12)</td></tr>
+            <tr><td><span class="flag-name">--no-cache</span></td><td><span class="flag-val">—</span></td><td>Ignore cached layers and rebuild everything</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="badge badge-blue">Step 4 — Multi-stage build for a React (Vite) frontend</div>
+      <p>The build needs Node, devDependencies and the source. Serving the result only needs the static <code>dist</code> folder and a web server. A multi-stage build uses one stage to build and copies only the output into a small final image.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">Dockerfile · frontend</span><button onclick="copyCode(this)" class="code-copy-btn">copy</button></div>
+<pre class="code-pre"><span class="token-comment"># Stage 1: build</span>
+<span class="token-yaml-key">FROM</span> <span class="token-val">node:24-alpine</span> <span class="token-yaml-key">AS</span> build
+<span class="token-yaml-key">WORKDIR</span> /app
+<span class="token-yaml-key">COPY</span> package*.json ./
+<span class="token-yaml-key">RUN</span> npm ci
+<span class="token-yaml-key">COPY</span> . .
+<span class="token-yaml-key">RUN</span> npm run build
+
+<span class="token-comment"># Stage 2: serve (no Node, no node_modules, no source)</span>
+<span class="token-yaml-key">FROM</span> <span class="token-val">nginx:1.28-alpine</span>
+<span class="token-yaml-key">COPY</span> <span class="token-flag">--from=build</span> /app/dist /usr/share/nginx/html
+<span class="token-yaml-key">EXPOSE</span> <span class="token-val">80</span>
+<span class="token-yaml-key">CMD</span> [<span class="token-string">"nginx"</span>, <span class="token-string">"-g"</span>, <span class="token-string">"daemon off;"</span>]</pre>
+      </div>
+
+      <h3>Instruction reference</h3>
+      <div class="table-wrap">
+        <table class="flag-table">
+          <thead><tr><th>Instruction</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><span class="mono-ink">FROM</span></td><td>The base image to start from. Every Dockerfile starts here.</td></tr>
+            <tr><td><span class="mono-ink">WORKDIR</span></td><td>Sets (and creates) the folder later instructions run in.</td></tr>
+            <tr><td><span class="mono-ink">COPY</span></td><td>Copies files from the build context into the image. Prefer it over <code>ADD</code>.</td></tr>
+            <tr><td><span class="mono-ink">RUN</span></td><td>Runs a command at <strong>build</strong> time and saves the result as a layer.</td></tr>
+            <tr><td><span class="mono-ink">ENV</span></td><td>Sets an env var for build steps and the running container.</td></tr>
+            <tr><td><span class="mono-ink">ARG</span></td><td>A build-time variable (<code>--build-arg</code>). Not available at runtime. Not for secrets.</td></tr>
+            <tr><td><span class="mono-ink">USER</span></td><td>The user the following steps and the container run as.</td></tr>
+            <tr><td><span class="mono-ink">EXPOSE</span></td><td>Documents the port the app listens on. It does <strong>not</strong> publish it.</td></tr>
+            <tr><td><span class="mono-ink">CMD</span></td><td>The default command at <strong>run</strong> time. Overridden by arguments after the image name.</td></tr>
+            <tr><td><span class="mono-ink">ENTRYPOINT</span></td><td>A fixed executable; <code>CMD</code> then supplies its default arguments.</td></tr>
+            <tr><td><span class="mono-ink">HEALTHCHECK</span></td><td>A command Docker runs periodically to mark the container healthy or unhealthy.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 1 of 2</div>
+        <p class="quiz-question">Your Dockerfile has <code>EXPOSE 3000</code>. You run <code>docker run -d my-api:v1</code>. Can you open <code>localhost:3000</code> in your browser?</p>
+        <div class="quiz-options" id="quiz-df-1">
+          <button onclick="answerQuiz('quiz-df-1', this, false)" class="quiz-option">A &nbsp;—&nbsp; Yes, EXPOSE publishes the port</button>
+          <button onclick="answerQuiz('quiz-df-1', this, true)" class="quiz-option">B &nbsp;—&nbsp; No. EXPOSE only documents it; you need <code>-p 3000:3000</code></button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-df-1-feedback"></div>
+      </div>
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 2 of 2</div>
+        <p class="quiz-question">What is the main benefit of a multi-stage build?</p>
+        <div class="quiz-options" id="quiz-df-2">
+          <button onclick="answerQuiz('quiz-df-2', this, true)" class="quiz-option">A &nbsp;—&nbsp; The final image contains only what's needed to run, not the build tools</button>
+          <button onclick="answerQuiz('quiz-df-2', this, false)" class="quiz-option">B &nbsp;—&nbsp; Stages run in parallel on different machines</button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-df-2-feedback"></div>
+      </div>
+    </section>
+
+    <!-- ═════════ 09 COMMANDS ═════════ -->
+    <section class="section-block animate-fade-up" id="commands">
+      <div class="section-header">
+        <div class="section-num-big">09</div>
+        <div class="section-header-text">
+          <div class="section-title">Command Cheat Sheet</div>
+          <div class="section-subtitle">The commands you'll use daily, grouped by job</div>
+        </div>
+      </div>
+
+      <h3>Images</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">Terminal</span><button onclick="copyCode(this)" class="code-copy-btn">copy</button></div>
+<pre class="code-pre"><span class="token-command">docker</span> pull <span class="token-val">node:24-alpine</span>          <span class="token-comment"># download an image</span>
+<span class="token-command">docker</span> images                       <span class="token-comment"># list local images</span>
+<span class="token-command">docker</span> build <span class="token-flag">-t</span> <span class="token-val">my-api:v1</span> <span class="token-val">.</span>         <span class="token-comment"># build from ./Dockerfile</span>
+<span class="token-command">docker</span> tag <span class="token-val">my-api:v1</span> <span class="token-val">my-api:v2</span>      <span class="token-comment"># add another name to the same image</span>
+<span class="token-command">docker</span> history <span class="token-val">my-api:v1</span>            <span class="token-comment"># layers and their sizes</span>
+<span class="token-command">docker</span> image inspect <span class="token-val">my-api:v1</span>      <span class="token-comment"># full metadata: env, cmd, layers</span>
+<span class="token-command">docker</span> rmi <span class="token-val">my-api:v1</span>                <span class="token-comment"># remove an image</span></pre>
+      </div>
+
+      <h3>Run and manage containers</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">Terminal</span><button onclick="copyCode(this)" class="code-copy-btn">copy</button></div>
+<pre class="code-pre"><span class="token-command">docker</span> run <span class="token-flag">-d</span> <span class="token-flag">-p</span> <span class="token-val">3000:3000</span> <span class="token-flag">--name</span> <span class="token-val">api</span> <span class="token-val">my-api:v1</span>
+<span class="token-command">docker</span> ps                  <span class="token-comment"># running containers</span>
+<span class="token-command">docker</span> ps <span class="token-flag">-a</span>               <span class="token-comment"># include stopped ones</span>
+<span class="token-command">docker</span> stop <span class="token-val">api</span>            <span class="token-comment"># SIGTERM, then SIGKILL after 10s</span>
+<span class="token-command">docker</span> start <span class="token-val">api</span>
+<span class="token-command">docker</span> restart <span class="token-val">api</span>
+<span class="token-command">docker</span> rm <span class="token-val">api</span>              <span class="token-comment"># remove (stop it first, or add -f)</span></pre>
+      </div>
+
+      <h4>docker run flags</h4>
+      <div class="table-wrap">
+        <table class="flag-table">
+          <thead><tr><th>Flag</th><th>Example</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><span class="flag-name">-d</span></td><td><span class="flag-val">—</span></td><td>Run in the background (detached) and print the container ID</td></tr>
+            <tr><td><span class="flag-name">-p</span></td><td><span class="flag-val">8080:3000</span></td><td>Publish a port as <strong>host:container</strong></td></tr>
+            <tr><td><span class="flag-name">--name</span></td><td><span class="flag-val">api</span></td><td>A readable name instead of a random one</td></tr>
+            <tr><td><span class="flag-name">-e</span></td><td><span class="flag-val">NODE_ENV=production</span></td><td>Set one environment variable</td></tr>
+            <tr><td><span class="flag-name">--env-file</span></td><td><span class="flag-val">.env</span></td><td>Load variables from a file at runtime (not baked into the image)</td></tr>
+            <tr><td><span class="flag-name">-v</span></td><td><span class="flag-val">mongo-data:/data/db</span></td><td>Mount a volume or host folder</td></tr>
+            <tr><td><span class="flag-name">--network</span></td><td><span class="flag-val">app-net</span></td><td>Join a network so containers can reach each other by name</td></tr>
+            <tr><td><span class="flag-name">--rm</span></td><td><span class="flag-val">—</span></td><td>Delete the container automatically when it stops</td></tr>
+            <tr><td><span class="flag-name">-it</span></td><td><span class="flag-val">—</span></td><td>Interactive terminal, for shells and REPLs</td></tr>
+            <tr><td><span class="flag-name">--restart</span></td><td><span class="flag-val">unless-stopped</span></td><td>Restart after a crash or a reboot of the host</td></tr>
+            <tr><td><span class="flag-name">--memory / --cpus</span></td><td><span class="flag-val">512m / 1</span></td><td>cgroup limits on memory and CPU</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Inspect and debug</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">Terminal</span><button onclick="copyCode(this)" class="code-copy-btn">copy</button></div>
+<pre class="code-pre"><span class="token-command">docker</span> logs <span class="token-flag">-f</span> <span class="token-flag">--tail</span> <span class="token-val">100</span> <span class="token-val">api</span>       <span class="token-comment"># follow the last 100 log lines</span>
+<span class="token-command">docker</span> exec <span class="token-flag">-it</span> <span class="token-val">api</span> sh              <span class="token-comment"># shell inside the running container</span>
+<span class="token-command">docker</span> inspect <span class="token-val">api</span>                  <span class="token-comment"># IP, mounts, env, restart count, exit code</span>
+<span class="token-command">docker</span> stats                        <span class="token-comment"># live CPU and memory per container</span>
+<span class="token-command">docker</span> top <span class="token-val">api</span>                      <span class="token-comment"># processes inside the container</span>
+<span class="token-command">docker</span> cp <span class="token-val">api:/app/logs</span> <span class="token-val">./logs</span>      <span class="token-comment"># copy files out (or in)</span>
+<span class="token-command">docker</span> run <span class="token-flag">--rm</span> <span class="token-flag">-it</span> <span class="token-val">node:24-alpine</span> sh  <span class="token-comment"># throwaway container to experiment in</span></pre>
+      </div>
+      <div class="note-box">
+        <div class="note-box-icon">💡</div>
+        <p class="note-box-text"><strong>Container keeps exiting?</strong> Run <code>docker ps -a</code> to see the exit code, then <code>docker logs api</code>. Exit code <code>137</code> means it was killed, usually for running out of memory. Exit code <code>1</code> means the app itself crashed.</p>
+      </div>
+
+      <h3>Clean up</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">Terminal</span><button onclick="copyCode(this)" class="code-copy-btn">copy</button></div>
+<pre class="code-pre"><span class="token-command">docker</span> system df          <span class="token-comment"># what is using disk space</span>
+<span class="token-command">docker</span> container prune    <span class="token-comment"># remove all stopped containers</span>
+<span class="token-command">docker</span> image prune        <span class="token-comment"># remove dangling (untagged) images</span>
+<span class="token-command">docker</span> builder prune      <span class="token-comment"># clear the build cache</span>
+<span class="token-command">docker</span> system prune       <span class="token-comment"># stopped containers, unused networks, dangling images, build cache</span></pre>
+      </div>
+      <div class="warning-box">
+        <div class="warning-box-icon">⚠️</div>
+        <p class="warning-box-text"><strong><code>docker system prune -a --volumes</code> also deletes every unused image and every unused volume.</strong> If your local MongoDB container is stopped, its data volume counts as unused and is deleted.</p>
+      </div>
+
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 1 of 2</div>
+        <p class="quiz-question">How do you open a shell inside the already-running container named <code>api</code>?</p>
+        <div class="quiz-options" id="quiz-cmd-1">
+          <button onclick="answerQuiz('quiz-cmd-1', this, true)" class="quiz-option">A &nbsp;—&nbsp; <code>docker exec -it api sh</code></button>
+          <button onclick="answerQuiz('quiz-cmd-1', this, false)" class="quiz-option">B &nbsp;—&nbsp; <code>docker run -it api sh</code></button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-cmd-1-feedback"></div>
+      </div>
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 2 of 2</div>
+        <p class="quiz-question">In <code>docker run -p 8080:3000 my-api</code>, which number is the port the app listens on inside the container?</p>
+        <div class="quiz-options" id="quiz-cmd-2">
+          <button onclick="answerQuiz('quiz-cmd-2', this, false)" class="quiz-option">A &nbsp;—&nbsp; 8080</button>
+          <button onclick="answerQuiz('quiz-cmd-2', this, true)" class="quiz-option">B &nbsp;—&nbsp; 3000</button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-cmd-2-feedback"></div>
+      </div>
+    </section>
+
+    <!-- ═════════ 10 STORAGE & NETWORK ═════════ -->
+    <section class="section-block animate-fade-up" id="storage-network">
+      <div class="section-header">
+        <div class="section-num-big">10</div>
+        <div class="section-header-text">
+          <div class="section-title">Volumes &amp; Networks</div>
+          <div class="section-subtitle">Keeping data past a container's life, and letting containers talk to each other</div>
+        </div>
+      </div>
+
+      <h3>Storage options</h3>
+      <div class="table-wrap">
+        <table class="compare-table">
+          <thead><tr><th>Type</th><th>Syntax</th><th>Use it for</th></tr></thead>
+          <tbody>
+            <tr><td class="cell-title">Named volume</td><td class="cell-muted"><code>-v mongo-data:/data/db</code></td><td>Database files and anything that must survive. Docker manages where it lives.</td></tr>
+            <tr><td class="cell-title">Bind mount</td><td class="cell-muted"><code>-v "$(pwd)":/app</code></td><td>Local development: edit code on your laptop, the container sees it instantly.</td></tr>
+            <tr><td class="cell-title">tmpfs</td><td class="cell-muted"><code>--tmpfs /tmp</code></td><td>Scratch files kept in memory, never written to disk.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">Terminal</span><button onclick="copyCode(this)" class="code-copy-btn">copy</button></div>
+<pre class="code-pre"><span class="token-command">docker</span> volume create <span class="token-val">mongo-data</span>
+<span class="token-command">docker</span> run <span class="token-flag">-d</span> <span class="token-flag">--name</span> <span class="token-val">mongo</span> <span class="token-flag">-v</span> <span class="token-val">mongo-data:/data/db</span> <span class="token-val">mongo:8</span>
+
+<span class="token-command">docker</span> rm <span class="token-flag">-f</span> <span class="token-val">mongo</span>                     <span class="token-comment"># container gone...</span>
+<span class="token-command">docker</span> run <span class="token-flag">-d</span> <span class="token-flag">--name</span> <span class="token-val">mongo</span> <span class="token-flag">-v</span> <span class="token-val">mongo-data:/data/db</span> <span class="token-val">mongo:8</span>
+                                           <span class="token-comment"># ...data is still there</span>
+<span class="token-command">docker</span> volume ls
+<span class="token-command">docker</span> volume inspect <span class="token-val">mongo-data</span></pre>
+      </div>
+
+      <h3>Networks</h3>
+      <div class="table-wrap">
+        <table class="flag-table">
+          <thead><tr><th>Driver</th><th>Behaviour</th></tr></thead>
+          <tbody>
+            <tr><td><span class="flag-name">bridge</span> (default)</td><td>Private network on the host. Containers get an IP but <strong>can't find each other by name</strong>.</td></tr>
+            <tr><td><span class="flag-name">user-defined bridge</span></td><td>Created with <code>docker network create</code>. Built-in DNS: containers reach each other by name. Use this.</td></tr>
+            <tr><td><span class="flag-name">host</span></td><td>No network isolation; the container uses the host's ports directly (Linux only).</td></tr>
+            <tr><td><span class="flag-name">none</span></td><td>No network at all.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">Terminal · API + MongoDB on one network</span><button onclick="copyCode(this)" class="code-copy-btn">copy</button></div>
+<pre class="code-pre"><span class="token-command">docker</span> network create <span class="token-val">app-net</span>
+
+<span class="token-command">docker</span> run <span class="token-flag">-d</span> <span class="token-flag">--name</span> <span class="token-val">mongo</span> <span class="token-flag">--network</span> <span class="token-val">app-net</span> <span class="token-flag">-v</span> <span class="token-val">mongo-data:/data/db</span> <span class="token-val">mongo:8</span>
+
+<span class="token-command">docker</span> run <span class="token-flag">-d</span> <span class="token-flag">--name</span> <span class="token-val">api</span> <span class="token-flag">--network</span> <span class="token-val">app-net</span> <span class="token-flag">-p</span> <span class="token-val">3000:3000</span> <span class="token-operator">\</span>
+  <span class="token-flag">-e</span> <span class="token-val">MONGO_URI=mongodb://mongo:27017/app</span> <span class="token-val">my-api:v1</span>
+<span class="token-comment">#                       ↑ the container name works as a hostname</span></pre>
+      </div>
+
+      <div class="warning-box">
+        <div class="warning-box-icon">⚠️</div>
+        <p class="warning-box-text"><strong><code>localhost</code> inside a container means that container itself.</strong> An API container using <code>mongodb://localhost:27017</code> looks for MongoDB inside its own container and fails. Use the other container's name on a shared network.</p>
+      </div>
+      <div class="warning-box">
+        <div class="warning-box-icon">⚠️</div>
+        <p class="warning-box-text"><strong>Listen on <code>0.0.0.0</code>, not <code>127.0.0.1</code>.</strong> Port publishing forwards traffic to the container's network interface. An app bound only to <code>127.0.0.1</code> inside the container never receives it, and you get "connection reset" from the host. Vite's dev server needs <code>--host</code> for the same reason.</p>
+      </div>
+
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 1 of 2</div>
+        <p class="quiz-question">Your API container connects to <code>mongodb://localhost:27017</code>, and MongoDB runs in a separate container. What happens?</p>
+        <div class="quiz-options" id="quiz-net-1">
+          <button onclick="answerQuiz('quiz-net-1', this, false)" class="quiz-option">A &nbsp;—&nbsp; It connects, because both run on the same machine</button>
+          <button onclick="answerQuiz('quiz-net-1', this, true)" class="quiz-option">B &nbsp;—&nbsp; It fails. localhost is the API container; use the Mongo container's name on a shared network</button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-net-1-feedback"></div>
+      </div>
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 2 of 2</div>
+        <p class="quiz-question">MongoDB's data must survive when its container is removed and recreated. Where should it live?</p>
+        <div class="quiz-options" id="quiz-net-2">
+          <button onclick="answerQuiz('quiz-net-2', this, true)" class="quiz-option">A &nbsp;—&nbsp; In a named volume</button>
+          <button onclick="answerQuiz('quiz-net-2', this, false)" class="quiz-option">B &nbsp;—&nbsp; In the container's writable layer</button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-net-2-feedback"></div>
+      </div>
+    </section>
+
+    <!-- ═════════ 11 COMPOSE ═════════ -->
+    <section class="section-block animate-fade-up" id="compose">
+      <div class="section-header">
+        <div class="section-num-big">11</div>
+        <div class="section-header-text">
+          <div class="section-title">Docker Compose</div>
+          <div class="section-subtitle">The whole local stack in one file and one command</div>
+        </div>
+      </div>
+
+      <div class="concept-box">
+        <div class="concept-box-label">Key Concept</div>
+        <p class="concept-box-text"><strong>Docker Compose</strong> replaces the long <code>docker run</code> commands from section 10 with one YAML file. It creates a shared network automatically, and every <strong>service name becomes a hostname</strong>.</p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">compose.yaml</span><button onclick="copyCode(this)" class="code-copy-btn">copy</button></div>
+<pre class="code-pre"><span class="token-yaml-key">services:</span>
+  <span class="token-yaml-key">api:</span>
+    <span class="token-yaml-key">build:</span> <span class="token-val">.</span>
+    <span class="token-yaml-key">ports:</span>
+      - <span class="token-string">"3000:3000"</span>
+    <span class="token-yaml-key">env_file:</span> <span class="token-val">.env</span>
+    <span class="token-yaml-key">environment:</span>
+      <span class="token-yaml-key">MONGO_URI:</span> <span class="token-val">mongodb://mongo:27017/app</span>
+    <span class="token-yaml-key">depends_on:</span>
+      <span class="token-yaml-key">mongo:</span>
+        <span class="token-yaml-key">condition:</span> <span class="token-val">service_healthy</span>
+    <span class="token-yaml-key">restart:</span> <span class="token-val">unless-stopped</span>
+
+  <span class="token-yaml-key">mongo:</span>
+    <span class="token-yaml-key">image:</span> <span class="token-val">mongo:8</span>
+    <span class="token-yaml-key">volumes:</span>
+      - <span class="token-val">mongo-data:/data/db</span>
+    <span class="token-yaml-key">healthcheck:</span>
+      <span class="token-yaml-key">test:</span> [<span class="token-string">"CMD"</span>, <span class="token-string">"mongosh"</span>, <span class="token-string">"--quiet"</span>, <span class="token-string">"--eval"</span>, <span class="token-string">"db.adminCommand('ping')"</span>]
+      <span class="token-yaml-key">interval:</span> <span class="token-val">10s</span>
+      <span class="token-yaml-key">timeout:</span> <span class="token-val">5s</span>
+      <span class="token-yaml-key">retries:</span> <span class="token-val">5</span>
+
+<span class="token-yaml-key">volumes:</span>
+  <span class="token-yaml-key">mongo-data:</span></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">Terminal</span><button onclick="copyCode(this)" class="code-copy-btn">copy</button></div>
+<pre class="code-pre"><span class="token-command">docker</span> compose up <span class="token-flag">-d</span> <span class="token-flag">--build</span>     <span class="token-comment"># build images and start everything</span>
+<span class="token-command">docker</span> compose ps                <span class="token-comment"># status of each service</span>
+<span class="token-command">docker</span> compose logs <span class="token-flag">-f</span> <span class="token-val">api</span>       <span class="token-comment"># follow one service's logs</span>
+<span class="token-command">docker</span> compose exec <span class="token-val">api</span> sh       <span class="token-comment"># shell into a service</span>
+<span class="token-command">docker</span> compose down              <span class="token-comment"># stop and remove containers and the network</span>
+<span class="token-command">docker</span> compose down <span class="token-flag">-v</span>           <span class="token-comment"># ALSO delete volumes (data loss)</span></pre>
+      </div>
+
+      <div class="note-box">
+        <div class="note-box-icon">💡</div>
+        <p class="note-box-text"><strong><code>depends_on</code> alone only controls start order.</strong> The short form (<code>depends_on: [mongo]</code>) starts the Mongo container first but doesn't wait until Mongo accepts connections. Use <code>condition: service_healthy</code> with a healthcheck, and still make your app retry its DB connection.</p>
+      </div>
+      <div class="note-box">
+        <div class="note-box-icon">💡</div>
+        <p class="note-box-text"><strong>Two different .env behaviours.</strong> A <code>.env</code> file next to <code>compose.yaml</code> fills <code>${VARIABLES}</code> written inside the compose file. <code>env_file:</code> passes variables into the container. Students often mix these up.</p>
+      </div>
+      <div class="note-box">
+        <div class="note-box-icon">💡</div>
+        <p class="note-box-text"><strong>Use <code>docker compose</code> (with a space).</strong> That is Compose v2, built into Docker. The old <code>docker-compose</code> Python tool is retired, and the <code>version:</code> key at the top of the file is no longer needed.</p>
+      </div>
+
+      <h3>Where Compose stops</h3>
+      <p>Try <code>docker compose up -d --scale api=3</code> with the file above. It fails because all three copies want host port 3000. Even after you fix that, everything still runs on <strong>one machine</strong>. If that machine dies, the app dies. Spreading containers across machines, replacing crashed ones, and rolling out new versions gradually is the job of Kubernetes or ECS.</p>
+
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 1 of 2</div>
+        <p class="quiz-question">What does the short form <code>depends_on: [mongo]</code> guarantee?</p>
+        <div class="quiz-options" id="quiz-comp-1">
+          <button onclick="answerQuiz('quiz-comp-1', this, false)" class="quiz-option">A &nbsp;—&nbsp; MongoDB is ready to accept connections before the API starts</button>
+          <button onclick="answerQuiz('quiz-comp-1', this, true)" class="quiz-option">B &nbsp;—&nbsp; Only that the Mongo container is started before the API container</button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-comp-1-feedback"></div>
+      </div>
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 2 of 2</div>
+        <p class="quiz-question">What does <code>docker compose down -v</code> do?</p>
+        <div class="quiz-options" id="quiz-comp-2">
+          <button onclick="answerQuiz('quiz-comp-2', this, false)" class="quiz-option">A &nbsp;—&nbsp; Removes containers and the network, keeps the data</button>
+          <button onclick="answerQuiz('quiz-comp-2', this, true)" class="quiz-option">B &nbsp;—&nbsp; Also deletes the named volumes, so the database data is gone</button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-comp-2-feedback"></div>
+      </div>
+    </section>
+
+    <!-- ═════════ 12 REGISTRIES ═════════ -->
+    <section class="section-block animate-fade-up" id="registries">
+      <div class="section-header">
+        <div class="section-num-big">12</div>
+        <div class="section-header-text">
+          <div class="section-title">Registries &amp; Tags</div>
+          <div class="section-subtitle">Getting an image from your laptop to a server or a cluster</div>
+        </div>
+      </div>
+
+      <p>An EKS node or an EC2 server can't see the images on your laptop. You push the image to a <strong>registry</strong>, and the server pulls it from there.</p>
+
+      <div class="flow-diagram">
+        <div class="flow-step"><div class="flow-connector"><div class="flow-dot flow-dot-accent"></div><div class="flow-line"></div></div>
+          <div class="flow-content"><div class="flow-title">Build</div><div class="flow-desc"><code>docker build</code> on your laptop or, better, in CI</div></div></div>
+        <div class="flow-step"><div class="flow-connector"><div class="flow-dot flow-dot-accent"></div><div class="flow-line"></div></div>
+          <div class="flow-content"><div class="flow-title">Tag with the registry address</div><div class="flow-desc">The tag decides where the push goes</div></div></div>
+        <div class="flow-step"><div class="flow-connector"><div class="flow-dot flow-dot-accent"></div><div class="flow-line"></div></div>
+          <div class="flow-content"><div class="flow-title">Push</div><div class="flow-desc">Only layers the registry doesn't already have are uploaded</div></div></div>
+        <div class="flow-step"><div class="flow-connector"><div class="flow-dot flow-dot-green"></div></div>
+          <div class="flow-content"><div class="flow-title">Server or cluster pulls and runs it</div><div class="flow-desc">EKS nodes pull from ECR in the same account through IAM, with no password</div></div></div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="flag-table">
+          <thead><tr><th>Registry</th><th>Good for</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td><span class="mono-ink">Docker Hub</span></td><td>Public base images, open-source projects</td><td>Pull rate limits for anonymous users; private clusters need <code>imagePullSecrets</code></td></tr>
+            <tr><td><span class="mono-ink">Amazon ECR</span></td><td>Anything deployed on AWS (EKS, ECS)</td><td>IAM-based access, no extra secrets inside AWS</td></tr>
+            <tr><td><span class="mono-ink">GHCR</span></td><td>Projects built with GitHub Actions</td><td>Login with a GitHub token</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="badge badge-accent">Step 1 — Push to Amazon ECR</div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">Terminal</span><button onclick="copyCode(this)" class="code-copy-btn">copy</button></div>
+<pre class="code-pre"><span class="token-comment"># one-time: create the repository</span>
+<span class="token-command">aws</span> ecr create-repository <span class="token-flag">--repository-name</span> <span class="token-val">my-api</span> <span class="token-flag">--region</span> <span class="token-val">ap-southeast-1</span>
+
+<span class="token-comment"># log Docker in to ECR (token is valid for 12 hours)</span>
+<span class="token-command">aws</span> ecr get-login-password <span class="token-flag">--region</span> <span class="token-val">ap-southeast-1</span> <span class="token-operator">|</span> <span class="token-operator">\</span>
+  <span class="token-command">docker</span> login <span class="token-flag">--username</span> <span class="token-val">AWS</span> <span class="token-flag">--password-stdin</span> <span class="token-operator">\</span>
+  <span class="token-string">&lt;account-id&gt;.dkr.ecr.ap-southeast-1.amazonaws.com</span>
+
+<span class="token-comment"># tag with the git commit, then push</span>
+TAG=<span class="token-operator">$(</span><span class="token-command">git</span> rev-parse <span class="token-flag">--short</span> HEAD<span class="token-operator">)</span>
+REPO=<span class="token-string">&lt;account-id&gt;.dkr.ecr.ap-southeast-1.amazonaws.com/my-api</span>
+<span class="token-command">docker</span> build <span class="token-flag">-t</span> <span class="token-val">$REPO:$TAG</span> <span class="token-val">.</span>
+<span class="token-command">docker</span> push <span class="token-val">$REPO:$TAG</span></pre>
+      </div>
+
+      <h3>Tag strategy</h3>
+      <div class="table-wrap">
+        <table class="compare-table">
+          <thead><tr><th>Tag</th><th>Problem or benefit</th><th>Use in production?</th></tr></thead>
+          <tbody>
+            <tr><td class="cell-title"><code>latest</code></td><td class="cell-muted">Changes under you; you can't tell what's running or roll back to it</td><td class="cell-no">No</td></tr>
+            <tr><td class="cell-title"><code>3f9c2ab</code> (git SHA)</td><td class="cell-muted">Every image maps to one exact commit</td><td class="cell-highlight">Yes ✓</td></tr>
+            <tr><td class="cell-title"><code>v1.4.2</code> (semver)</td><td class="cell-muted">Readable release numbers</td><td class="cell-highlight">Yes ✓, if never re-pushed</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>With unique tags, a rollback is just "deploy the previous tag". The old image is still sitting in the registry, exactly as it was.</p>
+
+      <h3>Apple Silicon → EKS: <code>exec format error</code></h3>
+      <p>An M-series Mac builds <code>linux/arm64</code> images by default. A <code>t3.medium</code> node is <code>linux/amd64</code>. The pod starts, then crashes immediately with <code>exec format error</code>. Build for the target platform, or for both:</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">Terminal</span><button onclick="copyCode(this)" class="code-copy-btn">copy</button></div>
+<pre class="code-pre"><span class="token-comment"># one platform</span>
+<span class="token-command">docker</span> build <span class="token-flag">--platform</span> <span class="token-val">linux/amd64</span> <span class="token-flag">-t</span> <span class="token-val">$REPO:$TAG</span> <span class="token-val">.</span>
+
+<span class="token-comment"># multi-arch image: one tag, both CPU types (buildx pushes directly)</span>
+<span class="token-command">docker</span> buildx build <span class="token-flag">--platform</span> <span class="token-val">linux/amd64,linux/arm64</span> <span class="token-flag">-t</span> <span class="token-val">$REPO:$TAG</span> <span class="token-flag">--push</span> <span class="token-val">.</span></pre>
+      </div>
+
+      <div class="note-box">
+        <div class="note-box-icon">💡</div>
+        <p class="note-box-text"><strong>Classroom Wi-Fi tip:</strong> Docker Hub rate-limits anonymous pulls per IP address (10 per hour at the time of writing). A whole class behind one router shares that limit and hits <code>toomanyrequests</code> fast. Have everyone run <code>docker login</code> with a free account first.</p>
+      </div>
+
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 1 of 2</div>
+        <p class="quiz-question">An image built on an M-series Mac crashes on an EKS <code>t3.medium</code> node with <code>exec format error</code>. What fixes it?</p>
+        <div class="quiz-options" id="quiz-reg-1">
+          <button onclick="answerQuiz('quiz-reg-1', this, true)" class="quiz-option">A &nbsp;—&nbsp; Build with <code>--platform linux/amd64</code>, or a multi-arch image with buildx</button>
+          <button onclick="answerQuiz('quiz-reg-1', this, false)" class="quiz-option">B &nbsp;—&nbsp; Give the node more memory</button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-reg-1-feedback"></div>
+      </div>
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 2 of 2</div>
+        <p class="quiz-question">Which tag makes production rollbacks easiest?</p>
+        <div class="quiz-options" id="quiz-reg-2">
+          <button onclick="answerQuiz('quiz-reg-2', this, false)" class="quiz-option">A &nbsp;—&nbsp; <code>latest</code></button>
+          <button onclick="answerQuiz('quiz-reg-2', this, true)" class="quiz-option">B &nbsp;—&nbsp; The git commit SHA or a version that is never re-pushed</button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-reg-2-feedback"></div>
+      </div>
+    </section>
+
+    <!-- ═════════ 13 PRODUCTION ═════════ -->
+    <section class="section-block animate-fade-up" id="production">
+      <div class="section-header">
+        <div class="section-num-big">13</div>
+        <div class="section-header-text">
+          <div class="section-title">Production Checklist</div>
+          <div class="section-subtitle">Habits that separate a demo Dockerfile from one you can ship, and what comes next</div>
+        </div>
+      </div>
+
+      <div class="check-grid">
+        <div class="check-item"><div class="check-mark">✓</div><div><div class="check-title">Small base image</div><div class="check-desc"><code>-alpine</code>, <code>-slim</code> or distroless. Less to download, fewer vulnerabilities.</div></div></div>
+        <div class="check-item"><div class="check-mark">✓</div><div><div class="check-title">Multi-stage builds</div><div class="check-desc">Build tools and devDependencies stay out of the final image.</div></div></div>
+        <div class="check-item"><div class="check-mark">✓</div><div><div class="check-title">.dockerignore</div><div class="check-desc">Keep <code>.env</code>, <code>.git</code> and <code>node_modules</code> out of the build context.</div></div></div>
+        <div class="check-item"><div class="check-mark">✓</div><div><div class="check-title">Non-root user</div><div class="check-desc"><code>USER node</code>. A compromised app gets far less power.</div></div></div>
+        <div class="check-item"><div class="check-mark">✓</div><div><div class="check-title">Handle SIGTERM</div><div class="check-desc">Exec-form <code>CMD</code> and a shutdown handler so deploys don't drop requests.</div></div></div>
+        <div class="check-item"><div class="check-mark">✓</div><div><div class="check-title">No secrets in images</div><div class="check-desc">Inject at runtime: env vars, Kubernetes Secrets, AWS Secrets Manager.</div></div></div>
+        <div class="check-item"><div class="check-mark">✓</div><div><div class="check-title">Pin versions</div><div class="check-desc"><code>node:24-alpine</code>, not <code>node</code>. Same build next month.</div></div></div>
+        <div class="check-item"><div class="check-mark">✓</div><div><div class="check-title">One process per container</div><div class="check-desc">API and database in separate containers, scaled and restarted separately.</div></div></div>
+        <div class="check-item"><div class="check-mark">✓</div><div><div class="check-title">Log to stdout / stderr</div><div class="check-desc"><code>docker logs</code> and log collectors read from there, not from files.</div></div></div>
+        <div class="check-item"><div class="check-mark">✓</div><div><div class="check-title">Health checks</div><div class="check-desc">A <code>/health</code> route the platform can probe before sending traffic.</div></div></div>
+        <div class="check-item"><div class="check-mark">✓</div><div><div class="check-title">Immutable tags</div><div class="check-desc">Git SHA or version. Never deploy <code>latest</code>.</div></div></div>
+        <div class="check-item"><div class="check-mark">✓</div><div><div class="check-title">Scan images</div><div class="check-desc"><code>docker scout cves my-api:v1</code> or Trivy in CI.</div></div></div>
+      </div>
+
+      <h3>Secrets and layers</h3>
+      <div class="warning-box">
+        <div class="warning-box-icon">⚠️</div>
+        <p class="warning-box-text"><strong>Deleting a secret in a later layer does not remove it.</strong> If one step copies <code>.env</code> and the next runs <code>rm .env</code>, the file still exists in the earlier layer. Anyone with the image can extract it.</p>
+      </div>
+      <p>When a build step needs a secret, such as a token for a private npm package, use a BuildKit secret mount. It is available during that one <code>RUN</code> and never written to a layer.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">Dockerfile + terminal</span><button onclick="copyCode(this)" class="code-copy-btn">copy</button></div>
+<pre class="code-pre"><span class="token-comment"># Dockerfile</span>
+<span class="token-yaml-key">RUN</span> <span class="token-flag">--mount=type=secret,id=npmrc,target=/root/.npmrc</span> npm ci <span class="token-flag">--omit=dev</span>
+
+<span class="token-comment"># build command</span>
+<span class="token-command">docker</span> build <span class="token-flag">--secret</span> <span class="token-val">id=npmrc,src=$HOME/.npmrc</span> <span class="token-flag">-t</span> <span class="token-val">my-api:v1</span> <span class="token-val">.</span></pre>
+      </div>
+
+      <h3>What comes next</h3>
+      <div class="scale-diagram">
+        <span class="highlight">Docker</span> &nbsp;→ package the app and its environment as one image<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+        <span class="highlight">Docker Compose</span> &nbsp;→ many containers, one machine<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+        <span class="highlight">CI/CD</span> &nbsp;→ every merge builds, tests, tags and pushes the image automatically<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+        <span class="green">Kubernetes / ECS</span> &nbsp;→ many machines: scaling, self-healing, rolling updates ✅
+      </div>
+
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 1 of 2</div>
+        <p class="quiz-question">A Dockerfile copies <code>.env</code> in one step and runs <code>rm .env</code> in the next. Is the secret gone from the image?</p>
+        <div class="quiz-options" id="quiz-prod-1">
+          <button onclick="answerQuiz('quiz-prod-1', this, false)" class="quiz-option">A &nbsp;—&nbsp; Yes, the file was deleted</button>
+          <button onclick="answerQuiz('quiz-prod-1', this, true)" class="quiz-option">B &nbsp;—&nbsp; No, it still exists in the earlier layer</button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-prod-1-feedback"></div>
+      </div>
+      <div class="quiz-box">
+        <div class="quiz-label">Quick check · 2 of 2</div>
+        <p class="quiz-question">Where should an app inside a container write its logs?</p>
+        <div class="quiz-options" id="quiz-prod-2">
+          <button onclick="answerQuiz('quiz-prod-2', this, true)" class="quiz-option">A &nbsp;—&nbsp; stdout and stderr</button>
+          <button onclick="answerQuiz('quiz-prod-2', this, false)" class="quiz-option">B &nbsp;—&nbsp; A log file inside the container</button>
+        </div>
+        <div class="quiz-feedback hidden" id="quiz-prod-2-feedback"></div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>Sheryians Coding School · Docker Notes</span>
+      <span>DevOps Phase · Containers · Region: ap-southeast-1</span>
+    </footer>
+
+  </div>
+  </main>
+</div>
+
+<script>
+/* ── Copy button ── */
+function copyCode(btn) {
+  var pre = btn.closest('.code-block').querySelector('pre');
+  var text = pre.innerText;
+  function done(label) {
+    btn.textContent = label;
+    setTimeout(function () { btn.textContent = 'copy'; }, 1400);
+  }
+  function selectFallback() {
+    var range = document.createRange();
+    range.selectNodeContents(pre);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    done('selected');
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done('copied'); }, selectFallback);
+    } else { selectFallback(); }
+  } catch (e) { selectFallback(); }
+}
+
+/* ── Quizzes ── */
+function answerQuiz(quizId, btn, isCorrect) {
+  var container = document.getElementById(quizId);
+  var feedback = document.getElementById(quizId + '-feedback');
+  container.querySelectorAll('.quiz-option').forEach(function (b) {
+    b.disabled = true;
+    b.classList.add('cursor-not-allowed');
+    b.style.opacity = '0.6';
+  });
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedback.textContent = '✓ Correct!';
+    feedback.className = 'quiz-feedback correct';
+  } else {
+    btn.classList.add('incorrect');
+    feedback.textContent = '✗ Not quite — try reviewing that section.';
+    feedback.className = 'quiz-feedback incorrect';
+  }
+}
+
+/* ── Active nav link on scroll ── */
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav-link'));
+  var sections = links.map(function (l) { return document.querySelector(l.getAttribute('href')); }).filter(Boolean);
+  if (!('IntersectionObserver' in window)) return;
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      links.forEach(function (l) {
+        var on = l.getAttribute('href') === '#' + entry.target.id;
+        l.classList.toggle('active', on);
+        if (on && window.innerWidth <= 900) {
+          var scroller = l.parentElement;
+          scroller.scrollTo({ left: l.offsetLeft - 16, behavior: 'smooth' });
+        }
+      });
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  sections.forEach(function (s) { observer.observe(s); });
+})();
+
+/* ── docker run step-through diagram ── */
+(function () {
+  var steps = [
+    { title: 'You run the command',
+      desc: 'The CLI turns docker run into a REST API request and sends it to the Docker daemon (dockerd) through the Unix socket /var/run/docker.sock. The CLI itself never runs containers.',
+      nodes: ['n-cli', 'n-daemon'], edges: ['e-cli'] },
+    { title: 'The daemon looks for the image locally',
+      desc: 'dockerd checks its local image store for my-api:v2. If every layer is already on disk, it skips straight to creating the container.',
+      nodes: ['n-daemon', 'n-images'], edges: ['e-check'] },
+    { title: 'Missing layers are pulled',
+      desc: 'If the image or some of its layers are missing, they are downloaded from the registry (Docker Hub by default, or ECR if the name includes its address). Layers already on disk are reused.',
+      nodes: ['n-images', 'n-registry'], edges: ['e-pull'] },
+    { title: 'The container is created',
+      desc: 'containerd prepares the container and runc asks the kernel for new namespaces (pid, net, mnt, uts, ipc) and cgroup limits. overlay2 stacks the image layers and adds a fresh writable layer on top.',
+      nodes: ['n-daemon', 'n-container'], edges: ['e-create'] },
+    { title: 'Network and port mapping',
+      desc: 'The container gets its own IP on a bridge network. Because of -p 8080:3000, Docker adds NAT rules on the host so traffic arriving at port 8080 is forwarded to port 3000 inside the container.',
+      nodes: ['n-host', 'n-container'], edges: ['e-port'] },
+    { title: 'Your process starts as PID 1',
+      desc: 'The image’s CMD (node server.js) starts. Inside the container it is PID 1 and sees only its own processes; on the host it is an ordinary process. With -d, the CLI prints the container ID and returns.',
+      nodes: ['n-container'], edges: [] },
+    { title: 'Traffic reaches the app',
+      desc: 'Your browser calls localhost:8080. The host forwards it to the container’s port 3000 and Express responds. This only works if the app listens on 0.0.0.0, not 127.0.0.1.',
+      nodes: ['n-browser', 'n-host', 'n-container'], edges: ['e-req', 'e-port'] }
+  ];
+  var i = 0;
+  var title = document.getElementById('dg-step-title');
+  var desc = document.getElementById('dg-step-desc');
+  var counter = document.getElementById('dg-counter');
+  var back = document.getElementById('dg-back');
+  var next = document.getElementById('dg-next');
+  var all = document.querySelectorAll('#run-diagram .dg-node, #run-diagram .dg-edge');
+  function render() {
+    var s = steps[i];
+    all.forEach(function (el) { el.classList.remove('is-active'); });
+    s.nodes.concat(s.edges).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.add('is-active');
+    });
+    title.textContent = s.title;
+    desc.textContent = s.desc;
+    counter.textContent = 'Step ' + (i + 1) + ' / ' + steps.length;
+    back.disabled = i === 0;
+    next.disabled = i === steps.length - 1;
+  }
+  back.addEventListener('click', function () { if (i > 0) { i--; render(); } });
+  next.addEventListener('click', function () { if (i < steps.length - 1) { i++; render(); } });
+  render();
+})();
+</script>
+
+</body></html>
