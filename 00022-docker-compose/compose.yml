@@ -6,6 +6,9 @@ services:
       - "8080:3000"
     networks:
       - production
+    environment:
+      - MONGO_URL=mongodb://mongo:27017
+      - REDIS_URL=redis://redis:6379
 
   mongo:
     image: mongo:9
@@ -16,6 +19,8 @@ services:
       retries: 3
     networks:
       - production
+    volumes:
+      - mongo-data:/data/db
 
   redis:
     image: redis:8
@@ -26,7 +31,13 @@ services:
       retries: 3
     networks:
       - production
+    volumes:
+      - redis-data:/data
 
 networks:
   production:
     driver: bridge
+
+volumes:
+  mongo-data:
+  redis-data:
