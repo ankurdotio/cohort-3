@@ -10,7 +10,13 @@ app.use(morgan(":method :url :status :response-time ms", {
     stream: { write: (message) => logger.http(message.trimEnd()) },
 }));
 app.use(express.json());
+
+app.get('/api/health', (_req, res) => {
+    res.status(200).json({ status: "ok" });
+});
+
 app.use("/api/notes", notes);
+
 app.use((_req, res) => {
     res.status(404).json({ error: "Route not found" });
 });
