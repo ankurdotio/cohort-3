@@ -1,0 +1,75 @@
+# Build -> push to ECR -> deploy to ECS on every push to main
+name: Deploy to ECS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:   # adds a "Run workflow" button in the Actions tab
+
+# One deploy at a time. A newer push cancels an older run that is still going.
+concurrency:
+  group: deploy-ecs-main
+  cancel-in-progress: true
+
+permissions:
+  id-token: write   # lets the job ask GitHub for an OIDC token (JWT)
+  contents: read    # lets actions/checkout read your code
+
+env:
+  AWS_REGION: ap-southeast-1               # your AWS region
+  ECR_REPOSITORY: cohort_notes           # ECR repo name (not the full URI)
+  ECS_CLUSTER: cohort-3                  # ECS cluster name
+  ECS_SERVICE: cohort_notes_ci_cd_service          # ECS service name
+  TASK_DEFINITION_FAMILY: cohort_notes_ci_cd_task_def  # task definition family name
+  CONTAINER_NAME: Main              # container name inside the task definition
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest   # x86_64. For ARM64 tasks use: ubuntu-24.04-arm
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build and push image
+        uses: docker/build-push-action@v7
+        with:
+          context: ./00023-aws-ecs
+          push: true
+          platforms: linux/amd64   # must match the CPU in your task definition
+          tags: |
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Copies the latest registered revision from AWS and swaps in the new image
+      - name: Render task definition with new image
+        id: render
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition-family: ${{ env.TASK_DEFINITION_FAMILY }}
+          container-name: ${{ env.CONTAINER_NAME }}
+          image: ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+
+      # Registers a new revision, points the service at it, waits until healthy
+      - name: Deploy to ECS
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.render.outputs.task-definition }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          service: ${{ env.ECS_SERVICE }}
+          wait-for-service-stability: true
