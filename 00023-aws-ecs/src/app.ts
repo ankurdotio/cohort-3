@@ -17,6 +17,10 @@ app.get('/api/health', (_req, res) => {
 
 app.use("/api/notes", notes);
 
+app.get("/hello", (_req, res) => {
+    res.status(200).json({ message: "Hello, world!" });
+});
+
 app.use((_req, res) => {
     res.status(404).json({ error: "Route not found" });
 });
