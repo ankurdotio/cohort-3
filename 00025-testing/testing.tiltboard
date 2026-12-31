@@ -1,0 +1,14 @@
+{
+  "tiltboard": 1,
+  "view": "flat",
+  "items": [
+    {"id":"9izg49df7f","k":"node","t":"server","x":9.5,"y":-3,"label":"Server"},
+    {"id":"tnkwchdia9","k":"text","x":12.5,"y":1,"text":"- /api/login\n- /api/register\n-/api/posts/","font":"sans","size":36,"align":"left"},
+    {"id":"caxqy2exx9","k":"text","x":1,"y":0.5,"text":"POST /api/auth/register\nreq.body = {email,password}","font":"sans","size":36,"align":"left"},
+    {"id":"r8w2y3gpgy","k":"text","x":-20,"y":-9,"text":"1. If details are correct, then users should be registered\n\nres.status = 201\nres.body = { id,email ,accessToken}\nres.cookies = { refreshToken }","font":"sans","size":36,"align":"left"},
+    {"id":"hol7jeimuf","k":"text","x":-21,"y":-3,"text":"2. If user already exist karta hai.\n\nres.status = 409\nres.body = { errors :[ { field:email,message:\"\" } ] }","font":"sans","size":36,"align":"left"},
+    {"id":"zd9rkl2lej","k":"text","x":-11.281,"y":13.432,"text":"POST /api/notes","font":"sans","size":36,"align":"left"}
+  ],
+  "steps": [],
+  "opts": {"rps":400,"writes":25}
+}
