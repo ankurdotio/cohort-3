@@ -1,39 +1,42 @@
 import express from "express";
 import type { Request, Response } from "express";
+import { Note } from "../model/notes.model.js"
+import type { INote } from "../types/notes.type.js";
 
 
 const app = express();
 
-type Note = { id: number; title: string; content: string }
-
-const notes: Note[] = [];
 
 app.use(express.json());
 
 
-app.post("/api/notes", (req: Request<{}, {}, Note>, res: Response) => {
+app.post("/api/notes", async (req: Request<{}, {}, INote>, res: Response) => {
 
     const { title, content } = req.body;
 
-    if(!content){
+    if (!content) {
         res.status(400).json({ error: "Content is required" });
         return;
     }
 
-    if(!title){
+    if (!title) {
         res.status(400).json({ error: "title is required" });
         return;
-    }
+    }   
 
-    const note: Note = {
-        id: notes.length + 1,
-        title,
-        content
-    }
+    const note = await Note.create({ title, content });
 
-    notes.push(note);
+    res.status(201).json({ message: "Note created successfully", data: {
+        id: note._id,
+        title: note.title,
+        content: note.content
+    } });
+})
 
-    res.status(201).json({ message: "Note created successfully", data: note });
+
+app.get("/api/notes",async (req: Request, res: Response) => {
+    const notes = await Note.find();
+    res.status(200).json({ message: "Notes retrieved successfully", data: notes });
 })
 
 export default app;

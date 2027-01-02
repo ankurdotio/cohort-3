@@ -12,6 +12,7 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "mongoose": "^9.14.2"
   },
@@ -21,6 +22,7 @@
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
     "jest": "^30.5.2",
+    "mongodb-memory-server": "^12.1.0",
     "supertest": "^7.3.2",
     "tsx": "^4.23.18",
     "typescript": "^7.1.2"
